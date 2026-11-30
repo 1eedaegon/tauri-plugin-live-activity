@@ -34,6 +34,15 @@
             </intent-filter>
         </activity>
 
+        <!-- Pushes (docs/android-integration.md#pushes-from-the-apps-server): the library that a process started by
+             a message loads, and the service that hands each data message to liveupdate. -->
+        <meta-data android:name="io.github.eedaegon.liveupdate.LIBRARY" android:value="app_lib" />
+        <service android:name=".PushService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <provider
           android:name="androidx.core.content.FileProvider"
           android:authorities="${applicationId}.fileprovider"

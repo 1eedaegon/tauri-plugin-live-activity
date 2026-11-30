@@ -22,5 +22,6 @@ tauri-build = { version = "2.7.4", features = [] }
 serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 tauri = { version = "2.12.5", features = [] }
-tauri-plugin-live-activity = { path = "../../.." }
+# `android-push` puts liveactivity's push entry in the library, for the Firebase messaging service of `gen/android`.
+tauri-plugin-live-activity = { path = "../../..", features = ["android-push"] }
 tauri-plugin-geolocation = "2"
