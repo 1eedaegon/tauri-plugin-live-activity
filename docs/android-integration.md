@@ -249,6 +249,10 @@ a Galaxy watch vibrated twice for one revision that alerts. The summary goes wit
 person's dismissal and when the adapter finds the activity gone. An app or a test that lists the notifications by tag
 finds both.
 
+Since liveupdate 0.12.3 the end of a mirrored activity takes the mirror away before it posts the last content, which
+is the activity's own alone and is not local-only. Galaxy Wearable bridges a local-only notification too (above), and
+until 0.12.3 the watch showed the mirror's last content beside the activity's.
+
 What the watch shows is the watch's and its bridge's; this project has not seen it on a watch. liveupdate measured
 on a worn Galaxy Watch4:
 
@@ -606,7 +610,7 @@ The app takes three steps, which the plugin cannot take for it:
 
    ```toml
    [dependencies]
-   tauri-plugin-live-activity = { version = "0.16", features = ["android-push"] }
+   tauri-plugin-live-activity = { version = "1.0", features = ["android-push"] }
    ```
 
 2. A messaging service of the app's, Firebase Messaging's or another provider's, that hands each data message to

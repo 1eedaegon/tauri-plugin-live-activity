@@ -1,3 +1,28 @@
+# 1.0.0 validation
+
+1.0.0 moves the plugin to liveactivity 1.0.0, from 0.16.3, with activitykit 1.0.1, from 0.9.4, and liveupdate 0.12.3,
+from 0.12.2. The API is 0.16's. The one change of behaviour is liveupdate's Kotlin: the end of a mirrored activity
+takes the mirror away before it posts the last content, which is no longer local-only. From 1.0 a change that breaks
+callers comes only in a new major version.
+
+Checked before the pull request:
+
+- `node tools/sync-liveupdate.ts`: the Android library is liveupdate 0.12.3's; `AndroidAdapter.kt` changed, and
+  nothing else.
+- `cargo test` with and without `android-push`, `cargo clippy -D warnings` with and without it, and `cargo clippy
+  --target aarch64-linux-android --lib --features android-push`.
+- `npm test` with every suite passing, and `npm run typecheck`.
+- Both lockfiles move liveactivity, activitykit and liveupdate, and add sha2 0.11 with the six crates it takes, which
+  activitykit 1.0.1 uses; nothing else in them changed.
+
+Not proven:
+
+- No watch has shown the end of a mirrored activity here. liveupdate measured the mirror's last content beside the
+  activity's on a worn Galaxy Watch4, and its fix there.
+- The simulator suites do not touch Android; they run to show that iOS is unchanged with activitykit 1.0.1.
+
+The record of 0.16.1 follows.
+
 # 0.16.1 validation
 
 0.16.1 is a patch release. It moves the plugin to liveupdate 0.12.2, from 0.12.0; liveactivity stays 0.16.0 and

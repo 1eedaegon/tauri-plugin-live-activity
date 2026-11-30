@@ -63,6 +63,11 @@ The plugin needs Tauri 2 and Rust 1.90 or later. `setup` sets the widget extensi
 the Android `minSdk` to 26. The floor of every feature is in
 [OS compatibility](https://github.com/1eedaegon/tauri-plugin-live-activity/blob/main/docs/compatibility.md).
 
+From 1.0 a change that breaks callers comes only in a new major version. That covers the TypeScript and Rust APIs,
+the commands and their permissions, the events, the error codes and the capabilities. The plugin re-exports
+liveactivity's contract and its engines (`activitykit`, `liveupdate`), so a new major of liveactivity is a new major
+here. A rise of the minimum Rust version is a minor release.
+
 ## How it works
 
 The plugin is the Tauri side of four crates. It keeps Tauri's commands, events, permissions and the `setup`

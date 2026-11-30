@@ -1415,7 +1415,7 @@ app's `startLayout`, `updateLayout` or `endLayout` of the key, with the layouts 
 things of the app, and the plugin cannot do them for it:
 
 1. Build the plugin with its feature `android-push`:
-   `tauri-plugin-live-activity = { version = "0.16", features = ["android-push"] }`. It puts the push entry in the
+   `tauri-plugin-live-activity = { version = "1.0", features = ["android-push"] }`. It puts the push entry in the
    app's library; without it the capability `push` stays `unsupported` on Android.
 2. A messaging service, Firebase's or another provider's, that hands each data message over and stops there when it
    was liveupdate's: `if (LiveUpdatePush.handle(this, message.data)) return`. It runs in the app's main process.

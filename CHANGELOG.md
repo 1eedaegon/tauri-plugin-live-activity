@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.0
+
+Built on liveactivity 1.0.0, from 0.16.3, with activitykit 1.0.1, from 0.9.4, and liveupdate 0.12.3, from 0.12.2.
+
+- **1.0**: from here a change that breaks callers comes only in a new major version: the TypeScript and Rust APIs,
+  the commands and their permissions, the events, the error codes and the capabilities
+  ([Supported versions](README.md#supported-versions)). The API is 0.16's: nothing was renamed or removed.
+- **The end of a mirrored activity leaves nothing on a watch** (Android): liveupdate 0.12.3 takes the mirror away
+  before it posts the last content, which is the activity's own alone and no longer local-only. Galaxy Wearable
+  bridges a local-only notification too, and before it the watch showed the mirror's last content beside the
+  activity's. The fix is in liveupdate's Kotlin, which the Android library carries, copied anew.
+- activitykit 1.0.1 takes sha2 0.11; its contract and Swift package are those of 0.9.4.
+- No API changes.
+
 ## 0.16.1
 
 Built on liveactivity 0.16.0, with liveupdate 0.12.2, from 0.12.0; activitykit stays 0.9.1.
