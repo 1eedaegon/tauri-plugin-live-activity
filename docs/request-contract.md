@@ -425,7 +425,9 @@ Every node is an object with a `type`. Any node may also carry:
   `hidden: true` for decoration.
 - `transition`: `opacity`, `slide`, `moveTop`, `moveBottom`, `moveLeading`, `moveTrailing`, `pushTop`,
   `pushBottom`, `pushLeading` or `pushTrailing`, for a node that `if` or `unless` shows or hides (iOS).
-- `privacy`: `sensitive`, which iOS hides on a locked device when the person has asked for that.
+- `privacy`: `sensitive`, which marks the node as private for SwiftUI's `privacySensitive()`. It is no promise that
+  iOS hides it: activitykit 0.9.4 measured an iPhone 16 with iOS 27.2.1 showing such a node on its locked Lock Screen,
+  with Lock Screen widgets off and with unlocking by Face ID off. Keep what no one else may see out of an activity.
 
 In the table, `?` marks an optional member and a value key is a key of `snapshot.values`.
 

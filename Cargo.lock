@@ -1687,9 +1687,9 @@ dependencies = [
 
 [[package]]
 name = "liveupdate"
-version = "0.12.0"
+version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7481a0ff260d83391af511035b96c1f9ace741788a63b2ceba97cc5309a4f20c"
+checksum = "f7aaf0104655af84295db413f5c91aad97bb311813d94599ed8b7948678722e2"
 dependencies = [
  "jni 0.22.4",
  "ndk-context",
@@ -3149,7 +3149,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-live-activity"
-version = "0.16.0"
+version = "0.16.1"
 dependencies = [
  "liveactivity",
  "serde",

@@ -232,15 +232,31 @@ What a phone can do for a watch is ask to keep an activity off it (liveupdate 0.
 of a start, or `localOnly: true` in an Android content's presentation, posts with `setLocalOnly(true)`, which asks
 Android not to bridge the notification to a paired watch. Set it on the start: an update that sets it later does
 not take back a copy that a watch has. The capability `localOnly` says whether the adapter offers it; where it does not, such
-a start or update answers `UNSUPPORTED_FEATURE` and posts nothing.
+a start or update answers `UNSUPPORTED_FEATURE` and posts nothing. It is a request, and Galaxy Wearable does not
+honour it: on liveupdate's Galaxy Watch4 a notification that is not ongoing reached the watch with it too.
 
 Or it can send the activity there (liveupdate 0.11): `android: { watchMirror: true }` of a start, or `watchMirror:
 true` in an Android content's presentation, posts a second notification of the activity, the mirror, that is not
 ongoing, so a watch's bridge takes it; the activity's own stays on the phone, and the phone lists the mirror too,
 quietly, on a channel of its own (`liveupdate_watch_channel_name`, `liveupdate_watch_channel_description`). Beside
 `localOnly` it is `INVALID_INPUT`. The capability `watchMirror` says whether the adapter offers it; where it does not,
-such a start or update answers `UNSUPPORTED_FEATURE` and posts nothing. Whether the watch shows the mirror is the
-watch's and its bridge's: no device here has tried it yet.
+such a start or update answers `UNSUPPORTED_FEATURE` and posts nothing.
+
+Since liveupdate 0.12.2 the mirror comes with the summary of its group, under the tag
+`liveupdate-rs-watch-group:<id>` beside the mirror's `liveupdate-rs-watch:<id>`, local-only and never alerting.
+Without it Android 16 grouped the lone mirror again about three seconds after its post and posted it once more, so
+a Galaxy watch vibrated twice for one revision that alerts. The summary goes with the mirror: at its cancel, at a
+person's dismissal and when the adapter finds the activity gone. An app or a test that lists the notifications by tag
+finds both.
+
+What the watch shows is the watch's and its bridge's; this project has not seen it on a watch. liveupdate measured
+on a worn Galaxy Watch4:
+
+- Galaxy Wearable holds back a quiet update of the mirror, so the watch shows the start and each revision with
+  `alert: true`, not the revisions between them.
+- A mirrored activity posts two notifications for each revision, and three at its start and at each revision that
+  alerts. Android drops an app's posts above about five a second, so a mirrored activity takes fewer revisions a
+  second than one that is not.
 
 Stored events that this version does not know are passed on: liveupdate reads an event of a kind it does not
 know for its activity, and the plugin reports it as `live-activity://unknown` (`onUnknown`, Rust

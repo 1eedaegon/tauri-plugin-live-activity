@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.16.1
+
+Built on liveactivity 0.16.0, with liveupdate 0.12.2, from 0.12.0; activitykit stays 0.9.1.
+
+- **A Galaxy watch vibrates once for a mirrored revision** (Android): an activity with `watchMirror: true` now posts
+  the summary of its mirror's group before the mirror, under the tag `liveupdate-rs-watch-group:<id>`. Without it
+  Android 16 grouped the lone mirror again about three seconds after its post and posted it once more, so a Galaxy
+  watch vibrated twice for one revision that alerts. The summary goes with the mirror at its cancel, at a person's
+  dismissal and when the activity is gone. The fix is in liveupdate's Kotlin, which the Android library carries,
+  copied anew.
+- The documents say what liveupdate measured on a Galaxy Watch4: Galaxy Wearable holds back a quiet update of the
+  mirror, ignores `localOnly` for a notification that is not ongoing, and Android drops an app's posts above about
+  five a second, which a mirrored activity reaches sooner.
+- `privacy: 'sensitive'` is no longer described as hidden on a locked device: activitykit 0.9.4 measured an iPhone 16
+  with iOS 27.2.1 showing such a node on its locked Lock Screen. Keep what no one else may see out of an activity.
+- No API changes.
+
 ## 0.16.0
 
 Built on liveactivity 0.16.0, with liveupdate 0.12.0, from 0.12.1 and 0.9.0; activitykit stays 0.9.1.

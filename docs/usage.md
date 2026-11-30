@@ -1060,6 +1060,8 @@ A phone's activity can ask to stay off the watches that would get it (liveupdate
   update that sets it later does not take back a copy that a watch has.
 - `getCapabilities().androidPresentation.localOnly` says whether the device can; where it cannot, such a start or
   update answers `UNSUPPORTED_FEATURE` and posts nothing. iOS ignores the member.
+- It is a request: Galaxy Wearable ignores it, and on liveupdate's Galaxy Watch4 a notification that is not ongoing
+  reached the watch with it.
 
 Or it can go to the watch on purpose (liveupdate 0.11): a mirror is a second notification of the activity that is not
 ongoing, so the watch's bridge takes it, while the activity's own stays on the phone, which lists the mirror too,
@@ -1074,6 +1076,12 @@ quietly.
   update answers `UNSUPPORTED_FEATURE` and posts nothing. iOS ignores the member.
 - The mirror has a channel of its own, named by the strings `liveupdate_watch_channel_name` and
   `liveupdate_watch_channel_description`, which an app sets in its own `res/values` as it does the other channels'.
+- Galaxy Wearable holds back a quiet update of the mirror: a Galaxy watch shows the start and each revision with
+  `alert: true` (liveupdate, on a Galaxy Watch4).
+- A mirrored activity posts two notifications for each revision, three at its start and at each one that alerts, and
+  Android drops an app's posts above about five a second: send a mirrored activity fewer revisions.
+  [Android integration](android-integration.md#the-adapter-and-a-watch) has the group summary that comes with the
+  mirror.
 
 ### Samsung Now Bar
 
