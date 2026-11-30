@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "activitykit"
-version = "0.9.1"
+version = "0.9.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4784843c5de8bceefea4c406bb11254033cc65d45690aed8ae36fd3a686aae0d"
+checksum = "b587329a2d4b3f7decdfbd58b1d2bdc75c9cff944146be2172d395aae060d2cf"
 dependencies = [
  "async-channel",
  "serde",
@@ -1802,9 +1802,9 @@ dependencies = [
 
 [[package]]
 name = "liveactivity"
-version = "0.16.0"
+version = "0.16.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6794aa1824abce6bfb5bd951c027077315c6b1fa5971d299384c0f32eb2f0be4"
+checksum = "81e6b0aa593aa9d712064dc0c063c34d68fdb67ceac66f566fdbac317e7417d5"
 dependencies = [
  "activitykit",
  "liveupdate",
