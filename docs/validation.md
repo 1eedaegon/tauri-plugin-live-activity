@@ -1,3 +1,27 @@
+# 0.16.1 validation
+
+0.16.1 is a patch release. It moves the plugin to liveupdate 0.12.2, from 0.12.0; liveactivity stays 0.16.0 and
+activitykit 0.9.1. Its one change is liveupdate's Kotlin: a watch mirror comes with the summary of its group, so a
+Galaxy watch alerts once for a revision.
+
+Checked before the tag:
+
+- `node tools/sync-liveupdate.ts`: the Android library is liveupdate 0.12.2's; `AndroidAdapter.kt` and
+  `NotificationRenderer.kt` changed, and nothing else.
+- `cargo test`, `cargo clippy -D warnings`, and `cargo clippy --target aarch64-linux-android --lib` with and without
+  `android-push`.
+- `npm test` with every suite passing, and `npm run typecheck`.
+- The plugin's lockfile with `cargo metadata --locked --offline`. The demo's has the same change, liveupdate's version
+  and checksum, and CI builds it.
+
+Not proven:
+
+- No watch has shown a mirror here, with or without the summary. The double alert and its fix were measured by
+  liveupdate on a worn Galaxy Watch4, as were Galaxy Wearable's ways in the documents.
+- The simulator suites do not touch Android; they run to show that iOS is unchanged.
+
+The record of 0.16.0 follows.
+
 # 0.16.0 validation
 
 0.16.0 moves the plugin to liveactivity 0.16.0, with liveupdate 0.12.0, from 0.12.1 and 0.9.0; activitykit stays
