@@ -623,8 +623,9 @@ type NodeFields = {
   /** How the node comes and goes when its `if` or `unless` shows or hides it. Without it the system chooses. */
   readonly transition?: LayoutTransition;
   /**
-   * `sensitive` marks what the node and its subtree show as private: iOS hides it on a locked device and in the
-   * always-on display when the person has asked for that.
+   * `sensitive` marks what the node and its subtree show as private, for SwiftUI's `privacySensitive()`. It is no
+   * promise that iOS hides it: an iPhone 16 with iOS 27.2.1 showed such a node on its locked Lock Screen. Keep what no
+   * one else may see out of an activity.
    */
   readonly privacy?: 'sensitive';
 } & (

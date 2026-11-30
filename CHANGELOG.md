@@ -13,6 +13,8 @@ Built on liveactivity 0.16.0, with liveupdate 0.12.2, from 0.12.0; activitykit s
 - The documents say what liveupdate measured on a Galaxy Watch4: Galaxy Wearable holds back a quiet update of the
   mirror, ignores `localOnly` for a notification that is not ongoing, and Android drops an app's posts above about
   five a second, which a mirrored activity reaches sooner.
+- `privacy: 'sensitive'` is no longer described as hidden on a locked device: activitykit 0.9.4 measured an iPhone 16
+  with iOS 27.2.1 showing such a node on its locked Lock Screen. Keep what no one else may see out of an activity.
 - No API changes.
 
 ## 0.16.0
