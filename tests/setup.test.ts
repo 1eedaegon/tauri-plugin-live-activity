@@ -704,6 +704,7 @@ test('the permissions it adds are permissions of the plugin', () => {
   assert.deepEqual(PERMISSIONS, ['live-activity:default', ...commands.map(command => `live-activity:allow-${command}`)]);
 });
 
+// TP-SETUP-9
 // The command is TypeScript. Node runs no .ts file of a package in node_modules, so `npm run build` compiles each
 // module beside its source, to the path the package always had, with its declarations for the setup entry;
 // docs/usage.md names cli/templates.
