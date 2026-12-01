@@ -1,6 +1,6 @@
 {
   "name": "tauri-plugin-live-activity",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Tauri 2 plugin for iOS Live Activities (ActivityKit and Dynamic Island) and Android Live Updates with ongoing notification fallback",
   "author": "1eedaegon",
   "type": "module",
@@ -21,10 +21,14 @@
     "./jsx/jsx-runtime": { "types": "./dist-js/jsx/jsx-runtime.d.ts", "import": "./dist-js/jsx/jsx-runtime.js" },
     "./jsx/jsx-dev-runtime": { "types": "./dist-js/jsx/jsx-dev-runtime.d.ts", "import": "./dist-js/jsx/jsx-dev-runtime.js" },
     "./react": { "types": "./dist-js/react/index.d.ts", "import": "./dist-js/react/index.js" },
+    "./setup": {
+      "types": "./cli/api.d.mts",
+      "import": "./cli/api.mjs"
+    },
     "./package.json": "./package.json"
   },
   "bin": { "tauri-plugin-live-activity": "cli/bin.mjs" },
-  "files": ["dist-js", "cli/*.mjs", "cli/templates", "README.md", "README.ko.md", "LICENSE", "LICENSE-APACHE", "LICENSE-MIT"],
+  "files": ["dist-js", "cli/*.mjs", "cli/*.d.mts", "cli/templates", "README.md", "README.ko.md", "LICENSE", "LICENSE-APACHE", "LICENSE-MIT"],
   "publishConfig": { "access": "public", "tag": "next" },
   "engines": {
     "node": ">=22.12.0"

@@ -1,3 +1,20 @@
+# 1.1.0 validation
+
+1.1.0 adds the package's entry `tauri-plugin-live-activity/setup` (TP-SETUP-9): `main`, `version` and
+`widgetFileError`, with declarations, for a tool that sets up apps for the plugin; Rumia's `rumia setup` is the first.
+The engines are 1.0.0's: liveactivity 1.1.0, activitykit 1.0.1, liveupdate 0.12.3. Nothing native changed.
+
+Checked before the pull request:
+
+- `npm test` with every suite passing, `tests/setup.test.ts` among them: the entry resolves to `cli/api.mjs`, is the
+  module the tests import, gives the package's version, and `widgetFileError` answers setup's own message for a
+  missing image, a font that is no font and a name given twice, writes nothing and needs no app.
+- `npm run typecheck`, and `cargo test` for the version.
+
+Not proven: Rumia moves to the entry after this release; its check of `rumia setup` with the entry is Rumia's.
+
+The record of 1.0.0 follows.
+
 # 1.0.0 validation
 
 1.0.0 moves the plugin to liveactivity 1.1.0, from 0.16.3, with activitykit 1.0.1, from 0.9.4, and liveupdate 0.12.3,

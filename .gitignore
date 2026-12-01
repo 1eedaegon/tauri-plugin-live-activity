@@ -5,6 +5,7 @@ dist/
 dist-js/
 # The setup command, compiled beside its TypeScript sources (cli/*.mts)
 /cli/*.mjs
+/cli/*.d.mts
 .tauri/
 coverage/
 *.tgz
