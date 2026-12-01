@@ -51,8 +51,9 @@ in the app's build.
   plugin's manifest adds the notification permissions and its receivers when Gradle merges it.
 - **The Xcode project**, on a Mac: when `src-tauri/gen/apple` is not there, it runs `tauri ios init --ci` first,
   with the app's own Tauri CLI (`node_modules/.bin/tauri`, else `cargo tauri`), and goes on with the iOS steps in
-  the same run. A folder that is there is left to the steps below. Without a Tauri CLI, or with `--no-ios-init`, it
-  skips iOS and says so; an init that fails is left to do, with its message.
+  the same run. The init's own output shows as it runs: it may install what iOS builds need first, such as
+  `libimobiledevice` with Homebrew, which can take minutes. A folder that is there is left to the steps below.
+  Without a Tauri CLI, or with `--no-ios-init`, it skips iOS and says so; an init that fails is left to do.
 - **iOS**, on a Mac, once `src-tauri/gen/apple` exists:
   - adds `NSSupportsLiveActivities` = true to `src-tauri/Info.ios.plist`, which Tauri merges into
     the app's Info.plist when it builds;

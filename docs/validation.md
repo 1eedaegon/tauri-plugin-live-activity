@@ -12,7 +12,10 @@ Checked before the pull request:
 - `npm run typecheck`, `cargo test` for the version.
 
 Not proven: a real `tauri ios init --ci` under setup. The stand-in only copies a folder; Tauri CLI 2.12.4 is what made
-the fixture's gen/apple.
+the fixture's gen/apple. Tried by hand on a copy of the fixture app on this project's Intel Mac, `tauri ios init --ci`
+(2.12.4) first stopped at `rustup target add`, as the Mac has no rustup, and with `--skip-targets-install` it went on to
+install `libimobiledevice` with a Nix-managed Homebrew that builds from source, which had not ended after 15 minutes.
+That is why the init's output now shows as it runs instead of after it.
 
 The record of 1.1.0 follows.
 

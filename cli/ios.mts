@@ -62,10 +62,12 @@ export function iosInitStep({ srcTauri, env, platform }: Pick<SetupContext, 'src
   if (!cli) return undefined;
   const [program, ...first] = cli;
   return step('ran', IOS_INIT, 'makes src-tauri/gen/apple', () => {
-    const result = spawnSync(program, [...first, 'ios', 'init', '--ci'], { cwd: dirname(srcTauri), env, encoding: 'utf8', maxBuffer: 1024 ** 3 });
+    // Its own output goes to the terminal as it runs: it may install what iOS builds need, which takes a while.
+    const result = spawnSync(program, [...first, 'ios', 'init', '--ci'], { cwd: dirname(srcTauri), env, stdio: ['ignore', 'inherit', 'inherit'] });
     if (result.status === 0 && readText(specPath) !== undefined) return undefined;
-    const output = tail(result.stderr || result.stdout || result.error?.message);
-    return step('todo', IOS_INIT, `it failed: ${output}. Fix it, then run setup again`);
+    const why = result.error ? result.error.message
+      : result.status === 0 ? 'it made no src-tauri/gen/apple/project.yml' : `it exited with ${result.status ?? result.signal}; its output is above`;
+    return step('todo', IOS_INIT, `${why}. Fix it, then run setup again`);
   });
 }
 

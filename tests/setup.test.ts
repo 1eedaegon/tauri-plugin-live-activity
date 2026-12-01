@@ -80,11 +80,13 @@ function executable(path: string, text: string): void {
   chmodSync(path, 0o755);
 }
 
-// The app's Tauri CLI: it logs its arguments and makes gen/apple from a saved copy, or fails with FAKE_TAURI_FAIL.
+// The app's Tauri CLI: it logs its arguments and makes gen/apple from a saved copy, or fails with FAKE_TAURI_FAIL, or
+// exits 0 having made nothing with FAKE_TAURI_NOTHING.
 const FAKE_TAURI = `#!/usr/bin/env node
 const fs = require('node:fs');
 fs.appendFileSync(process.env.FAKE_TAURI_LOG, process.argv.slice(2).join(' ') + '\\n');
-if (process.env.FAKE_TAURI_FAIL) { process.stderr.write('error: Xcode is not installed\\n'); process.exit(1); }
+if (process.env.FAKE_TAURI_FAIL) process.exit(1);
+if (process.env.FAKE_TAURI_NOTHING) process.exit(0);
 fs.cpSync(process.env.FAKE_TAURI_APPLE, 'src-tauri/gen/apple', { recursive: true });
 `;
 
@@ -1102,13 +1104,16 @@ test('a tauri ios init that fails is left to do, and the command takes --no-ios-
   assert.deepEqual(calls(), ['ios init --ci']);
   const init = present(result.steps.find(step => step.path === 'tauri ios init --ci'));
   assert.equal(init.status, 'todo');
-  assert.match(init.detail, /it failed: error: Xcode is not installed\. Fix it, then run setup again/);
+  assert.match(init.detail, /it exited with 1; its output is above\. Fix it, then run setup again/);
   assert.equal(existsSync(join(context.srcTauri, 'gen', 'apple')), false);
+
+  const nothing = run({ ...app, env: { ...app.env, FAKE_TAURI_NOTHING: '1' } });
+  assert.match(present(nothing.steps.find(step => step.path === 'tauri ios init --ci')).detail, /it made no src-tauri\/gen\/apple\/project\.yml\./);
 
   const io = { cwd: context.app, env: failing.env, platform: 'darwin' as const, out: () => {}, err: () => {} };
   assert.equal(main(['setup'], io), 1);
   assert.equal(main(['setup', '--no-ios-init'], io), 0);
-  assert.deepEqual(calls(), ['ios init --ci', 'ios init --ci']);
+  assert.deepEqual(calls(), ['ios init --ci', 'ios init --ci', 'ios init --ci']);
 });
 
 // TP-SETUP-9
