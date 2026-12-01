@@ -1855,9 +1855,9 @@ dependencies = [
 
 [[package]]
 name = "liveactivity"
-version = "1.0.0"
+version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4406516868f2ae92a85d9439600043928481429da7e7ba7b4d682a77a38c0154"
+checksum = "9e5e8fc93d581b0a98606b615b5af0c43bcf474aa57759056ef1bcc6479be956"
 dependencies = [
  "activitykit",
  "liveupdate",

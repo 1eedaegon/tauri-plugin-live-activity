@@ -1,6 +1,6 @@
 # 1.0.0 validation
 
-1.0.0 moves the plugin to liveactivity 1.0.0, from 0.16.3, with activitykit 1.0.1, from 0.9.4, and liveupdate 0.12.3,
+1.0.0 moves the plugin to liveactivity 1.1.0, from 0.16.3, with activitykit 1.0.1, from 0.9.4, and liveupdate 0.12.3,
 from 0.12.2. The API is 0.16's. The one change of behaviour is liveupdate's Kotlin: the end of a mirrored activity
 takes the mirror away before it posts the last content, which is no longer local-only. From 1.0 a change that breaks
 callers comes only in a new major version.

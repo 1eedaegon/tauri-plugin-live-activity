@@ -2,7 +2,7 @@
 
 ## 1.0.0
 
-Built on liveactivity 1.0.0, from 0.16.3, with activitykit 1.0.1, from 0.9.4, and liveupdate 0.12.3, from 0.12.2.
+Built on liveactivity 1.1.0, from 0.16.3, with activitykit 1.0.1, from 0.9.4, and liveupdate 0.12.3, from 0.12.2.
 
 - **1.0**: from here a change that breaks callers comes only in a new major version: the TypeScript and Rust APIs,
   the commands and their permissions, the events, the error codes and the capabilities
@@ -12,6 +12,8 @@ Built on liveactivity 1.0.0, from 0.16.3, with activitykit 1.0.1, from 0.9.4, an
   bridges a local-only notification too, and before it the watch showed the mirror's last content beside the
   activity's. The fix is in liveupdate's Kotlin, which the Android library carries, copied anew.
 - activitykit 1.0.1 takes sha2 0.11; its contract and Swift package are those of 0.9.4.
+- liveactivity 1.1's Rust-only `activity(key)` and `layout_activity(key)` are not part of the plugin: its commands carry
+  ids and revisions as before.
 - No API changes.
 
 ## 0.16.1
