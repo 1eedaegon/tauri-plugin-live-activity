@@ -65,7 +65,9 @@ TypeScript 또는 Rust로 적고, 그리는 일은 플러그인이 [liveactivity
 
 1.0부터 호출하는 쪽을 깨는 변경은 새 메이저 버전에서만 나옵니다. TypeScript와 Rust API, 명령과 그 권한, 이벤트, 오류
 코드, capability가 모두 여기에 듭니다. 플러그인은 liveactivity의 계약과 엔진(`activitykit`, `liveupdate`)을 다시
-내보내므로, liveactivity의 새 메이저는 여기서도 새 메이저입니다. 최소 Rust 버전을 올리는 것은 마이너 릴리스입니다.
+내보내므로, liveactivity의 새 메이저는 여기서도 새 메이저입니다. 최소 Rust 버전을 올리는 것은 마이너 릴리스입니다. 1.1부터는 setup 진입점
+`tauri-plugin-live-activity/setup`(`main`, `version`, `widgetFileError`), `setup`이 받는 인자와 그 종료 코드도 이 약속에
+듭니다([도구에서 setup 쓰기](https://github.com/1eedaegon/tauri-plugin-live-activity/blob/main/docs/usage.md#setup-from-a-tool)).
 
 ## 동작 구조
 

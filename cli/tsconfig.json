@@ -15,6 +15,7 @@
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
     "noEmitOnError": true,
+    "declaration": true,
     "newLine": "lf",
     "skipLibCheck": true
   },

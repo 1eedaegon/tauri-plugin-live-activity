@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0
+
+Built on liveactivity 1.1.0, activitykit 1.0.1 and liveupdate 0.12.3, as 1.0.0.
+
+- **`tauri-plugin-live-activity/setup`**: the setup command as a module, for a tool that sets up apps for the plugin
+  ([setup from a tool](docs/usage.md#setup-from-a-tool)). `main(argv, io)` is the command line's own, `version` the
+  package's, and `widgetFileError(cwd, { fonts, assets })` the message with which setup would refuse one of those
+  files, or undefined; it writes nothing and needs no app, so a tool can ask before it adds the crate. The entry ships
+  its declarations, and the README's promise covers it, with the arguments of `setup` and its exit statuses
+  (TP-SETUP-9). Before it a tool had to import `cli/main.mjs` and `cli/widget-files.mjs` by path, which no promise
+  covered.
+
 ## 1.0.0
 
 Built on liveactivity 1.1.0, from 0.16.3, with activitykit 1.0.1, from 0.9.4, and liveupdate 0.12.3, from 0.12.2.

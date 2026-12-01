@@ -112,8 +112,12 @@ test('the page starts the card under its key, and that start and an update of it
 test('Vite, the type check and the package name the same files of the plugin', () => {
   const exported = record(member(read('../../../package.json'), 'exports'), 'the exports of package.json');
   const paths = record(member(member(read('../tsconfig.live.json'), 'compilerOptions'), 'paths'), 'the paths of tsconfig.live.json');
-  const specifiers = Object.keys(exported).filter((path) => path !== './package.json')
+  // The entries of the page: `./setup` is the command's, for Node, and `./package.json` is no module.
+  const specifiers = Object.keys(exported)
+    .filter((path) => String(member(exported[path], 'import')).startsWith('./dist-js/'))
     .map((path) => `tauri-plugin-live-activity${path.slice(1)}`).sort();
+  assert.deepEqual(Object.keys(exported).filter((path) => !specifiers.includes(`tauri-plugin-live-activity${path.slice(1)}`)).sort(),
+    ['./package.json', './setup']);
   assert.deepEqual(Object.keys(pluginSource).sort(), specifiers);
   assert.deepEqual(Object.keys(paths).sort(), specifiers);
   for (const specifier of specifiers) {

@@ -66,7 +66,9 @@ the Android `minSdk` to 26. The floor of every feature is in
 From 1.0 a change that breaks callers comes only in a new major version. That covers the TypeScript and Rust APIs,
 the commands and their permissions, the events, the error codes and the capabilities. The plugin re-exports
 liveactivity's contract and its engines (`activitykit`, `liveupdate`), so a new major of liveactivity is a new major
-here. A rise of the minimum Rust version is a minor release.
+here. A rise of the minimum Rust version is a minor release. From 1.1 the promise also covers the setup entry
+`tauri-plugin-live-activity/setup` (`main`, `version`, `widgetFileError`), the arguments `setup` takes and its exit
+statuses ([setup from a tool](https://github.com/1eedaegon/tauri-plugin-live-activity/blob/main/docs/usage.md#setup-from-a-tool)).
 
 ## How it works
 

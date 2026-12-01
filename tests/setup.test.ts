@@ -12,6 +12,7 @@ import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import * as setupEntry from '../cli/api.mjs';
 import { main } from '../cli/main.mjs';
 import { setTrueKey } from '../cli/plist.mjs';
 import { formatReport } from '../cli/report.mjs';
@@ -704,18 +705,21 @@ test('the permissions it adds are permissions of the plugin', () => {
 });
 
 // The command is TypeScript. Node runs no .ts file of a package in node_modules, so `npm run build` compiles each
-// module beside its source, to the path the package always had; docs/usage.md names cli/templates.
+// module beside its source, to the path the package always had, with its declarations for the setup entry;
+// docs/usage.md names cli/templates.
 test('the npm package ships the command, compiled to the paths it always had', () => {
   const manifest = readManifest();
   assert.deepEqual(manifest.bin, { 'tauri-plugin-live-activity': 'cli/bin.mjs' });
-  assert.deepEqual(manifest.files.filter(entry => entry.startsWith('cli')), ['cli/*.mjs', 'cli/templates']);
-  const modules = ['bin', 'ios', 'main', 'migration', 'plist', 'report', 'setup', 'steps', 'widget-files', 'xcodegen'];
+  assert.deepEqual(manifest.files.filter(entry => entry.startsWith('cli')), ['cli/*.mjs', 'cli/*.d.mts', 'cli/templates']);
+  const modules = ['api', 'bin', 'ios', 'main', 'migration', 'plist', 'report', 'setup', 'steps', 'widget-files', 'xcodegen'];
   const names = readdirSync(join(repo, 'cli'));
-  assert.deepEqual(names.filter(name => name.endsWith('.mts')).sort(), modules.map(name => `${name}.mts`));
+  assert.deepEqual(names.filter(name => name.endsWith('.mts') && !name.endsWith('.d.mts')).sort(), modules.map(name => `${name}.mts`));
   assert.deepEqual(names.filter(name => name.endsWith('.mjs')).sort(), modules.map(name => `${name}.mjs`));
+  assert.deepEqual(names.filter(name => name.endsWith('.d.mts')).sort(), modules.map(name => `${name}.d.mts`));
   assert.deepEqual(readdirSync(join(repo, 'cli/templates')), ['LiveActivityCustomViews.swift']);
   // What is compiled is not tracked, and it imports what is compiled.
   assert.match(readFileSync(join(repo, '.gitignore'), 'utf8'), /^\/cli\/\*\.mjs$/m);
+  assert.match(readFileSync(join(repo, '.gitignore'), 'utf8'), /^\/cli\/\*\.d\.mts$/m);
   for (const name of modules) {
     const compiled = readFileSync(join(repo, 'cli', `${name}.mjs`), 'utf8');
     assert.doesNotMatch(compiled, /\.mts['"]/, name);
@@ -1007,6 +1011,37 @@ test('checks the fonts and images it is given before it writes anything', t => {
   assert.throws(() => run(context, { assets: [art('badge.png'), join(context.base, 'other', 'badge.png')] }), { message: /badge\.png is named twice/ });
   assert.throws(() => run(context, { fonts: [art('Mono.otf'), art('Mono.otf')] }), { message: /Mono\.otf is named twice/ });
   assert.deepEqual(snapshot(context.app), before);
+});
+
+// TP-SETUP-9
+test('the setup entry runs the command, names its version and checks the files before anything changes', async t => {
+  const context = makeApp(t);
+  const art = artwork(context);
+  // The package's export leads to the built module, with its declarations.
+  const entry = 'tauri-plugin-live-activity/setup';
+  assert.equal(fileURLToPath(import.meta.resolve(entry)), join(repo, 'cli', 'api.mjs'));
+  assert.equal(await import(entry), setupEntry);
+  assert.equal(setupEntry.main, main);
+  assert.equal(setupEntry.version, packageVersion);
+  const declarations = readFileSync(join(repo, 'cli', 'api.d.mts'), 'utf8');
+  for (const name of ['main', 'version', 'widgetFileError', 'WidgetFileOptions', 'CommandIo', 'ExitStatus']) {
+    assert.match(declarations, new RegExp(`\\b${name}\\b`), name);
+  }
+  // The files' folder is no app, as before a tool has added the plugin; nothing is written.
+  const before = snapshot(context.base);
+  assert.equal(setupEntry.widgetFileError(context.base), undefined);
+  assert.equal(setupEntry.widgetFileError(context.base, {
+    fonts: [art('Pacifico-Regular.ttf')], assets: [art('mochi@2x.png'), art('mochi@3x.png'), join('art', 'paw.svg')],
+  }), undefined);
+  assert.match(present(setupEntry.widgetFileError(context.base, { assets: [join('art', 'missing.png')] })), /missing\.png: no such file/);
+  assert.match(present(setupEntry.widgetFileError(context.base, { fonts: [art('badge.png')] })), /a font must be \.ttf/);
+  assert.match(present(setupEntry.widgetFileError(context.base, { assets: [art('badge.png'), art('badge.png')] })), /badge\.png is named twice/);
+  assert.deepEqual(snapshot(context.base), before);
+  // The message is the one the command prints.
+  const err: string[] = [];
+  const status = main(['setup', '--asset', join('art', 'missing.png')], { cwd: context.base, env: context.env, out: () => {}, err: text => err.push(text) });
+  assert.equal(status, 1);
+  assert.equal(err.join(''), `${present(setupEntry.widgetFileError(context.base, { assets: [join('art', 'missing.png')] }))}\n`);
 });
 
 // TP-SETUP-8

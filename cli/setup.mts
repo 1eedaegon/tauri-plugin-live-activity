@@ -29,7 +29,8 @@ export const PERMISSIONS: readonly string[] = [
 // The plugin's Android library needs API 26: Tauri's Jackson runtime fails below it.
 const MIN_SDK = 26;
 const NPM_MANIFEST: unknown = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-const NPM_VERSION = String(member(NPM_MANIFEST, 'version'));
+/** The version of this npm package. */
+export const NPM_VERSION = String(member(NPM_MANIFEST, 'version'));
 
 /**
  * tauri.conf.json as parsed. The file is the app's: the members that setup reads are named here, and each is checked

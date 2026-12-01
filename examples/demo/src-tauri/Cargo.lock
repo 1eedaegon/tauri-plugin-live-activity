@@ -3369,7 +3369,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-live-activity"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "liveactivity",
  "serde",

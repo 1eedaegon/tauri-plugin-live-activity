@@ -105,6 +105,26 @@ It exits with 0 when everything is set up, 1 when something is left to do (liste
 unknown option or an option without its file. It reads `tauri.conf.json`, not
 `tauri.conf.json5` or `Tauri.toml`, and uses `$CARGO` when that is set.
 
+### Setup from a tool
+
+A tool that sets up apps for the plugin, a starter or a library built on it, imports the command from the package's
+entry `tauri-plugin-live-activity/setup` instead of running `npx`:
+
+```ts
+import { main, version, widgetFileError } from 'tauri-plugin-live-activity/setup';
+
+// Before the app changes at all: the message setup would refuse these files with, or undefined.
+const refused = widgetFileError(process.cwd(), { assets: ['art/paw@2x.png'] });
+if (refused) throw new Error(refused);
+// `cargo add tauri-plugin-live-activity@=${version} --manifest-path src-tauri/Cargo.toml`, then:
+const status = main(['setup', '--asset', 'art/paw@2x.png'], { out: () => {}, err: text => process.stderr.write(text) });
+```
+
+`main` is the command line's own: it takes the same arguments, writes through `out` and `err` and returns the exit
+status above. `version` is the package's, and the crate of that version goes with it. `widgetFileError` reads the
+`fonts` and `assets` files as setup does, writes nothing and needs no app in `cwd`; a dry run cannot stand in for
+it before the crate is added, since setup then stops at the missing crate. The entry ships its declarations.
+
 ### Set up by hand
 
 These steps do what `setup` does. Run them from the app's folder.
