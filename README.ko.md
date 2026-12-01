@@ -437,8 +437,8 @@ tauri-plugin-live-activity는 커뮤니티 플러그인이고, Tauri 공식 플�
 iOS 16.1 이상에서 ActivityKit Live Activity를 시작, 갱신, 종료하고, 잠금 화면과 Dynamic Island에 그립니다.
 
 **Xcode에서 Widget Extension을 손으로 넣어야 하나요?** 아니요. `npx tauri-plugin-live-activity setup`이 활동을
-그리는 위젯 확장을 `src-tauri/gen/apple`의 Xcode 프로젝트에 넣습니다. `gen/apple`을 새로 만들 때마다 다시
-실행하세요.
+그리는 위젯 확장을 `src-tauri/gen/apple`의 Xcode 프로젝트에 넣고, 그 프로젝트가 없으면 앱의 `tauri ios init`으로
+먼저 만듭니다. 언제 다시 실행해도 빠진 것만 합니다.
 
 **Android Live Updates를 지원하나요?** 네. Android 16 (API 36) 이상에서는 시스템과 사용자 설정이 허락하면 승격된
 Live Update를 요청하고, 그 밖에는 Android 8.0 (API 26)부터 같은 요청이 진행 중 알림으로 보입니다.

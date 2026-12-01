@@ -43,7 +43,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "Is there a Tauri plugin for iOS Live Activities and the Dynamic Island?", "acceptedAnswer": { "@type": "Answer", "text": "Yes: tauri-plugin-live-activity. It is a community plugin; Tauri has no official one. With it a Tauri 2 app starts, updates and ends ActivityKit Live Activities on iOS 16.1 and later, drawn on the Lock Screen and in the Dynamic Island." } },
-        { "@type": "Question", "name": "Do I have to add a Widget Extension in Xcode by hand?", "acceptedAnswer": { "@type": "Answer", "text": "No. npx tauri-plugin-live-activity setup adds the widget extension that draws the activity to the Xcode project in src-tauri/gen/apple. Run it again whenever gen/apple is made from scratch." } },
+        { "@type": "Question", "name": "Do I have to add a Widget Extension in Xcode by hand?", "acceptedAnswer": { "@type": "Answer", "text": "No. npx tauri-plugin-live-activity setup adds the widget extension that draws the activity to the Xcode project in src-tauri/gen/apple, and first makes that project with the app's tauri ios init when it is not there. Run it again at any time: it does only what is missing." } },
         { "@type": "Question", "name": "Does it support Android Live Updates?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. On Android 16 (API 36) and later the plugin asks for a promoted Live Update where the system and the person's settings allow one; elsewhere, from Android 8.0 (API 26), the same request shows as an ongoing notification." } },
         { "@type": "Question", "name": "What are the minimum iOS and Android versions?", "acceptedAnswer": { "@type": "Answer", "text": "iOS 16.1 on an iPhone, iPadOS 17 on an iPad and Android 8.0 (API 26). Some features need more: see Supported versions." } },
         { "@type": "Question", "name": "Do I have to write Swift or Kotlin?", "acceptedAnswer": { "@type": "Answer", "text": "No. Layouts are TSX, TypeScript or Rust, and the native code comes with the plugin and its crates. A view of your own can still be SwiftUI." } },
@@ -200,7 +200,7 @@ wrapped in layers, with <code>Builder::backend</code> and <code>Builder::layer</
 <h3>Is there a Tauri plugin for iOS Live Activities and the Dynamic Island?</h3>
 <p>Yes: tauri-plugin-live-activity. It is a community plugin; Tauri has no official one. With it a Tauri 2 app starts, updates and ends ActivityKit Live Activities on iOS 16.1 and later, drawn on the Lock Screen and in the Dynamic Island.</p>
 <h3>Do I have to add a Widget Extension in Xcode by hand?</h3>
-<p>No. <code>npx tauri-plugin-live-activity setup</code> adds the widget extension that draws the activity to the Xcode project in <code>src-tauri/gen/apple</code>. Run it again whenever <code>gen/apple</code> is made from scratch.</p>
+<p>No. <code>npx tauri-plugin-live-activity setup</code> adds the widget extension that draws the activity to the Xcode project in <code>src-tauri/gen/apple</code>, and first makes that project with the app's <code>tauri ios init</code> when it is not there. Run it again at any time: it does only what is missing.</p>
 <h3>Does it support Android Live Updates?</h3>
 <p>Yes. On Android 16 (API 36) and later the plugin asks for a promoted Live Update where the system and the person's settings allow one; elsewhere, from Android 8.0 (API 26), the same request shows as an ongoing notification.</p>
 <h3>What are the minimum iOS and Android versions?</h3>
