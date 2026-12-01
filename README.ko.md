@@ -114,8 +114,10 @@ npx tauri-plugin-live-activity setup
 ```
 
 `setup`은 플러그인 권한을 허용하고, Android 최소 버전을 API 26으로 올리고, Mac에서는 액티비티를 그리는
-위젯 확장을 Xcode 프로젝트에 추가합니다. `tauri ios init` 뒤에 실행하고, `src-tauri/gen/apple`을 새로
-만들 때마다 다시 실행합니다. `--dry-run`은 바꿀 내용만 보여 줍니다.
+위젯 확장을 Xcode 프로젝트에 추가합니다. `src-tauri/gen/apple`이 없으면 앱의 `tauri ios init`으로 먼저
+만듭니다. 언제 다시 실행해도 됩니다: 이미 된 것은 그대로 두고 빠진 것만 합니다. `--dry-run`은 바꿀 내용만 보여
+주고, 모든 옵션은 [setup이 하는 일](https://github.com/1eedaegon/tauri-plugin-live-activity/blob/main/docs/usage.md#what-setup-does)에
+있습니다.
 
 ## React와 TSX
 

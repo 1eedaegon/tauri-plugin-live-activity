@@ -113,7 +113,8 @@ export function which(name: string, env: NodeJS.ProcessEnv): string | undefined 
   return undefined;
 }
 
-function isExecutable(path: string): boolean {
+/** Whether `path` is a file this process may run. */
+export function isExecutable(path: string): boolean {
   try {
     accessSync(path, constants.X_OK);
     return statSync(path).isFile();

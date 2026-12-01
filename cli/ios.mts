@@ -3,11 +3,11 @@
 // Xcode project. An app that 0.2 or 0.3 set up loses the plugin's old Swift files on the way (migration.mts).
 import { spawnSync } from 'node:child_process';
 import { readdirSync, rmSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { OLD_MODULES, RETIRED, released, renameCustomViews } from './migration.mjs';
 import { newPlist, setTrueKey } from './plist.mjs';
 import type { SetupContext, TauriConfig } from './setup.mjs';
-import { SetupError, member, parseJson, readText, step, tail, which, writeFile } from './steps.mjs';
+import { SetupError, isExecutable, member, parseJson, readText, step, tail, which, writeFile } from './steps.mjs';
 import type { PlannedStep } from './steps.mjs';
 import { assetSteps, bundledFonts, fontSteps } from './widget-files.mjs';
 import {
@@ -39,13 +39,45 @@ function bundleIdOf(project: XcodeProject, config: TauriConfig): string {
   return id;
 }
 
-export function iosSteps(context: SetupContext): PlannedStep[] {
+const IOS_INIT = 'tauri ios init --ci';
+
+/** The app's own Tauri CLI: its @tauri-apps/cli, else cargo's `cargo tauri`, as a program and its first arguments. */
+function tauriCli(srcTauri: string, env: NodeJS.ProcessEnv): readonly [string, ...string[]] | undefined {
+  const local = join(dirname(srcTauri), 'node_modules', '.bin', 'tauri');
+  if (isExecutable(local)) return [local];
+  const cargoTauri = which('cargo-tauri', env);
+  return cargoTauri ? [cargoTauri, 'tauri'] : undefined;
+}
+
+/**
+ * On a Mac, the step that makes src-tauri/gen/apple with the app's Tauri CLI when the app has no Xcode project yet,
+ * so that the iOS steps can follow in the same run. Undefined when the project is there, elsewhere than on a Mac, or
+ * without a Tauri CLI, where the iOS steps report what is left.
+ */
+export function iosInitStep({ srcTauri, env, platform }: Pick<SetupContext, 'srcTauri' | 'env' | 'platform'>): PlannedStep | undefined {
+  if (platform !== 'darwin') return undefined;
+  const specPath = join(srcTauri, 'gen', 'apple', 'project.yml');
+  if (readText(specPath) !== undefined) return undefined;
+  const cli = tauriCli(srcTauri, env);
+  if (!cli) return undefined;
+  const [program, ...first] = cli;
+  return step('ran', IOS_INIT, 'makes src-tauri/gen/apple', () => {
+    const result = spawnSync(program, [...first, 'ios', 'init', '--ci'], { cwd: dirname(srcTauri), env, encoding: 'utf8', maxBuffer: 1024 ** 3 });
+    if (result.status === 0 && readText(specPath) !== undefined) return undefined;
+    const output = tail(result.stderr || result.stdout || result.error?.message);
+    return step('todo', IOS_INIT, `it failed: ${output}. Fix it, then run setup again`);
+  });
+}
+
+/** The iOS steps. `initPlanned`: a dry run plans `tauri ios init`, so the project is not there yet. */
+export function iosSteps(context: SetupContext, { initPlanned = false } = {}): PlannedStep[] {
   const { srcTauri, platform, show } = context;
   if (platform !== 'darwin') return [step('skipped', 'iOS', 'needs a Mac with Xcode')];
   const apple = join(srcTauri, 'gen', 'apple');
   const specPath = join(apple, 'project.yml');
   const yaml = readText(specPath);
   if (yaml === undefined) {
+    if (initPlanned) return [step('skipped', 'iOS', 'the widget extension follows `tauri ios init`')];
     return [step('skipped', 'iOS', 'no src-tauri/gen/apple yet: run `tauri ios init`, then run setup again')];
   }
   const project = readProject(yaml);

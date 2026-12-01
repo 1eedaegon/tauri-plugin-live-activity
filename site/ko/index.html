@@ -130,8 +130,8 @@ npm i tauri-plugin-live-activity
 npx tauri-plugin-live-activity setup</code></pre>
 <p>그다음 <code>src-tauri/src/lib.rs</code>의 빌더에 <code>.plugin(tauri_plugin_live_activity::init())</code>로
 플러그인을 등록합니다. <code>setup</code>은 플러그인 권한을 주고, Android 최소 버전을 API 26으로 올리고, Mac에서는
-활동을 그리는 위젯 확장을 Xcode 프로젝트에 넣습니다. <code>tauri ios init</code> 다음에 실행하고,
-<code>src-tauri/gen/apple</code>을 새로 만들 때마다 다시 실행하세요.</p>
+활동을 그리는 위젯 확장을 Xcode 프로젝트에 넣습니다. <code>src-tauri/gen/apple</code>이 없으면 앱의
+<code>tauri ios init</code>으로 먼저 만들고, 다시 실행하면 이미 된 것은 그대로 두고 빠진 것만 합니다.</p>
 
 <h2 id="layout">TSX로 적은 레이아웃</h2>
 <pre><code>/** @jsxImportSource tauri-plugin-live-activity/jsx */

@@ -114,8 +114,11 @@ Then register the plugin in `src-tauri/src/lib.rs`:
 ```
 
 `setup` grants the plugin's permissions, raises the Android minimum to API 26 and, on a Mac, adds the
-widget extension that draws the activity to the Xcode project. Run it after `tauri ios init`, and again
-whenever `src-tauri/gen/apple` is made from scratch. `--dry-run` shows what it would change.
+widget extension that draws the activity to the Xcode project, which it first makes with the app's
+`tauri ios init` when `src-tauri/gen/apple` is not there. Run it again at any time: it leaves what is set up as it
+is and does what is missing. `--dry-run` shows what it would change, and
+[What setup does](https://github.com/1eedaegon/tauri-plugin-live-activity/blob/main/docs/usage.md#what-setup-does)
+has all its options.
 
 ## React and TSX
 

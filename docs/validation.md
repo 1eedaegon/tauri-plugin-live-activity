@@ -1,3 +1,21 @@
+# 1.2.0 validation
+
+1.2.0 has setup run the app's `tauri ios init --ci` on a Mac when `src-tauri/gen/apple` is not there, and add the
+widget extension in the same run (TP-SETUP-10). Nothing native changed; the engines are 1.1.0's.
+
+Checked before the pull request:
+
+- `npm test` with every suite passing. `tests/setup.test.ts` runs setup on the fixture app without its gen/apple and
+  with a stand-in Tauri CLI that makes it again: the init runs once, before the widget's steps, XcodeGen once, a
+  second run runs no init; a dry run writes nothing; `--no-ios-init`, no CLI and Linux skip iOS; a failing init is to
+  do and exits 1.
+- `npm run typecheck`, `cargo test` for the version.
+
+Not proven: a real `tauri ios init --ci` under setup. The stand-in only copies a folder; Tauri CLI 2.12.4 is what made
+the fixture's gen/apple.
+
+The record of 1.1.0 follows.
+
 # 1.1.0 validation
 
 1.1.0 adds the package's entry `tauri-plugin-live-activity/setup` (TP-SETUP-9): `main`, `version` and

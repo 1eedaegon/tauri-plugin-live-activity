@@ -133,7 +133,8 @@ npx tauri-plugin-live-activity setup</code></pre>
 <p>Then register the plugin in <code>src-tauri/src/lib.rs</code> with
 <code>.plugin(tauri_plugin_live_activity::init())</code>. <code>setup</code> grants the plugin's permissions, raises
 the Android minimum to API 26 and, on a Mac, adds the widget extension that draws the activity to the Xcode project.
-Run it after <code>tauri ios init</code>, and again whenever <code>src-tauri/gen/apple</code> is made from scratch.</p>
+It first makes <code>src-tauri/gen/apple</code> with the app's <code>tauri ios init</code> when it is not there, and a
+later run leaves what is set up as it is and does what is missing.</p>
 
 <h2 id="layout">A layout in TSX</h2>
 <pre><code>/** @jsxImportSource tauri-plugin-live-activity/jsx */

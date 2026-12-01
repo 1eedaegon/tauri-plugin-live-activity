@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { iosSteps } from './ios.mjs';
+import { iosInitStep, iosSteps } from './ios.mjs';
 import {
   SetupError, display, errorCode, isList, isRecord, jsonLike, member, parseJson, readText, step, tail, writeFile,
 } from './steps.mjs';
@@ -84,6 +84,8 @@ export interface SetupOptions {
   readonly appGroup?: boolean | string | undefined;
   /** Has the widget draw a layout's small region. */
   readonly smallFamily?: boolean | undefined;
+  /** Leaves an app without src-tauri/gen/apple as it is, where setup would run `tauri ios init`. */
+  readonly noIosInit?: boolean | undefined;
 }
 
 /** What every step is given: the app, the crates, and what the person asked for. */
@@ -128,16 +130,26 @@ interface CargoPackage {
  */
 export function setup({
   cwd = process.cwd(), env = process.env, dryRun = false, iosOnly = false, platform = process.platform,
-  fonts = [], assets = [], appGroup = undefined, smallFamily = false,
+  fonts = [], assets = [], appGroup = undefined, smallFamily = false, noIosInit = false,
 }: SetupOptions = {}): SetupResult {
   const files = widgetFiles(cwd, { fonts, assets });
   const app = findApp(cwd);
   const { plugin, activitykit } = findCrates(app, env);
   const context: SetupContext = { ...app, plugin, activitykit, env, platform, files, appGroup, smallFamily, show: path => display(cwd, path) };
-  const planned = [...(iosOnly ? [] : [capabilitiesStep(context), ...androidSteps(context)]), ...iosSteps(context)];
+  // Without an Xcode project the iOS steps have nothing to read: `tauri ios init` runs first, before they are planned.
+  const init = noIosInit ? undefined : iosInitStep(context);
+  const initialized = init && !dryRun ? withoutEffect(apply(init)) : init;
+  const planned = [
+    ...(iosOnly ? [] : [capabilitiesStep(context), ...androidSteps(context)]),
+    ...(initialized ? [initialized] : []),
+    ...iosSteps(context, { initPlanned: dryRun && init !== undefined }),
+  ];
   const steps = dryRun ? planned : planned.map(apply);
   return { dryRun, version: plugin.version, steps: steps.map(({ effect, ...rest }) => rest), notes: notes(context) };
 }
+
+/** A step whose effect has run, as it is reported. */
+const withoutEffect = ({ effect, ...report }: PlannedStep): PlannedStep => report;
 
 function apply(planned: PlannedStep): PlannedStep {
   if (!planned.effect) return planned;
