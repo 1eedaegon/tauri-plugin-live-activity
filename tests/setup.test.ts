@@ -80,6 +80,16 @@ function executable(path: string, text: string): void {
   chmodSync(path, 0o755);
 }
 
+// The app's Tauri CLI: it logs its arguments and makes gen/apple from a saved copy, or fails with FAKE_TAURI_FAIL, or
+// exits 0 having made nothing with FAKE_TAURI_NOTHING.
+const FAKE_TAURI = `#!/usr/bin/env node
+const fs = require('node:fs');
+fs.appendFileSync(process.env.FAKE_TAURI_LOG, process.argv.slice(2).join(' ') + '\\n');
+if (process.env.FAKE_TAURI_FAIL) process.exit(1);
+if (process.env.FAKE_TAURI_NOTHING) process.exit(0);
+fs.cpSync(process.env.FAKE_TAURI_APPLE, 'src-tauri/gen/apple', { recursive: true });
+`;
+
 /** activitykit's widget template, as the fake activitykit crate holds it. */
 const AK_WIDGET = 'import ActivityKitWidget\nimport SwiftUI\nimport WidgetKit\n\n@main\nstruct Widgets: WidgetBundle {\n    var body: some Widget { ActivityKitLayoutWidget() }\n}\n';
 const customViewsStub = readFileSync(join(repo, 'cli/templates/LiveActivityCustomViews.swift'), 'utf8');
@@ -1012,6 +1022,98 @@ test('checks the fonts and images it is given before it writes anything', t => {
   assert.throws(() => run(context, { assets: [art('badge.png'), join(context.base, 'other', 'badge.png')] }), { message: /badge\.png is named twice/ });
   assert.throws(() => run(context, { fonts: [art('Mono.otf'), art('Mono.otf')] }), { message: /Mono\.otf is named twice/ });
   assert.deepEqual(snapshot(context.app), before);
+});
+
+/**
+ * The app without src-tauri/gen/apple, as before `tauri ios init`. With `tauri`, the app has its own Tauri CLI, which
+ * makes the folder again from the fixture's copy. Answers the run's context and what the CLI was asked.
+ */
+function withoutXcodeProject(context: AppContext, { tauri = true } = {}): { readonly run: RunContext; readonly calls: () => readonly string[] } {
+  const apple = join(context.srcTauri, 'gen', 'apple');
+  const saved = join(context.base, 'apple-of-tauri-ios-init');
+  cpSync(apple, saved, { recursive: true });
+  rmSync(apple, { recursive: true });
+  const log = join(context.base, 'tauri.log');
+  if (tauri) {
+    mkdirSync(join(context.app, 'node_modules', '.bin'), { recursive: true });
+    executable(join(context.app, 'node_modules', '.bin', 'tauri'), FAKE_TAURI);
+  }
+  return {
+    run: { app: context.app, env: { ...context.env, FAKE_TAURI_LOG: log, FAKE_TAURI_APPLE: saved } },
+    calls: () => (existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : []),
+  };
+}
+
+// TP-SETUP-10
+test("without gen/apple, setup runs the app's tauri ios init and adds the widget in the same run; then it skips it", t => {
+  const context = makeApp(t);
+  const { run: app, calls } = withoutXcodeProject(context);
+
+  const first = run(app);
+
+  assert.deepEqual(calls(), ['ios init --ci']);
+  const ran = first.steps.map(step => step.path);
+  assert.ok(ran.indexOf('tauri ios init --ci') < ran.indexOf('src-tauri/gen/apple/live-activity.yml'), ran.join('\n'));
+  assert.equal(statuses(first)['tauri ios init --ci'], 'ran');
+  assert.equal(statuses(first)['src-tauri/gen/apple/live-activity.yml'], 'created');
+  assert.equal(xcodegenRuns(context).length, 1);
+  assert.ok(first.steps.every(step => step.status !== 'todo'), formatReport(first));
+
+  // Set up already: no init, and nothing changes.
+  const second = run(app);
+  assert.deepEqual(calls(), ['ios init --ci']);
+  assert.equal(statuses(second)['tauri ios init --ci'], undefined);
+  assert.equal(statuses(second)['src-tauri/gen/apple/live-activity.yml'], 'unchanged');
+});
+
+// TP-SETUP-10
+test('a dry run without gen/apple names tauri ios init and runs nothing; --no-ios-init and an app without a Tauri CLI skip iOS', t => {
+  const context = makeApp(t);
+  const { run: app, calls } = withoutXcodeProject(context);
+  const before = snapshot(context.app);
+
+  const dry = run(app, { dryRun: true });
+  assert.deepEqual(snapshot(context.app), before);
+  assert.deepEqual(calls(), []);
+  assert.equal(statuses(dry)['tauri ios init --ci'], 'ran');
+  assert.match(formatReport(dry), /would run +tauri ios init --ci/);
+  assert.match(present(dry.steps.find(step => step.path === 'iOS')).detail, /follows `tauri ios init`/);
+
+  const left = run(app, { noIosInit: true });
+  assert.deepEqual(calls(), []);
+  assert.equal(statuses(left)['tauri ios init --ci'], undefined);
+  assert.match(present(left.steps.find(step => step.path === 'iOS')).detail, /no src-tauri\/gen\/apple yet/);
+
+  const other = makeApp(t);
+  const { run: bare } = withoutXcodeProject(other, { tauri: false });
+  const without = run(bare);
+  assert.equal(statuses(without)['tauri ios init --ci'], undefined);
+  assert.match(present(without.steps.find(step => step.path === 'iOS')).detail, /run `tauri ios init`, then run setup again/);
+  // Not on a Mac there is no iOS project to make.
+  assert.equal(statuses(setup({ cwd: context.app, env: app.env, platform: 'linux' }))['tauri ios init --ci'], undefined);
+  assert.deepEqual(calls(), []);
+});
+
+// TP-SETUP-10
+test('a tauri ios init that fails is left to do, and the command takes --no-ios-init', t => {
+  const context = makeApp(t);
+  const { run: app, calls } = withoutXcodeProject(context);
+  const failing = { ...app, env: { ...app.env, FAKE_TAURI_FAIL: '1' } };
+
+  const result = run(failing);
+  assert.deepEqual(calls(), ['ios init --ci']);
+  const init = present(result.steps.find(step => step.path === 'tauri ios init --ci'));
+  assert.equal(init.status, 'todo');
+  assert.match(init.detail, /it exited with 1; its output is above\. Fix it, then run setup again/);
+  assert.equal(existsSync(join(context.srcTauri, 'gen', 'apple')), false);
+
+  const nothing = run({ ...app, env: { ...app.env, FAKE_TAURI_NOTHING: '1' } });
+  assert.match(present(nothing.steps.find(step => step.path === 'tauri ios init --ci')).detail, /it made no src-tauri\/gen\/apple\/project\.yml\./);
+
+  const io = { cwd: context.app, env: failing.env, platform: 'darwin' as const, out: () => {}, err: () => {} };
+  assert.equal(main(['setup'], io), 1);
+  assert.equal(main(['setup', '--no-ios-init'], io), 0);
+  assert.deepEqual(calls(), ['ios init --ci', 'ios init --ci', 'ios init --ci']);
 });
 
 // TP-SETUP-9

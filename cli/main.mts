@@ -2,12 +2,12 @@
 import { formatReport } from './report.mjs';
 import { SetupError, setup } from './setup.mjs';
 
-const USAGE = `Usage: npx tauri-plugin-live-activity setup [--dry-run] [--ios-only] [--font <file>]... [--asset <file>]... [--app-group[=<id>]] [--small-family]
+const USAGE = `Usage: npx tauri-plugin-live-activity setup [--dry-run] [--ios-only] [--font <file>]... [--asset <file>]... [--app-group[=<id>]] [--small-family] [--no-ios-init]
 
 Run it in the folder of a Tauri 2 app after \`cargo add\` and \`npm i\`. It grants the plugin's
 permissions, sets the Android minimum to API 26 and, on a Mac, adds the Live Activity widget
-extension to src-tauri/gen/apple. Run it after \`tauri ios init\`, and again if that folder is
-ever made from scratch.
+extension to src-tauri/gen/apple, which it makes first with the app's \`tauri ios init\` when it
+is not there. A later run leaves what is set up as it is and does what is missing.
 
   --dry-run          show what would change, and write nothing
   --ios-only         do only the iOS part: leave the capabilities and tauri.conf.json alone
@@ -18,9 +18,10 @@ ever made from scratch.
                      named, so writeImage can share images; later runs keep it
   --small-family     draw a layout's small region on a paired Apple Watch and in CarPlay, and there the
                      compact parts of a layout without one; later runs keep it
+  --no-ios-init      leave an app without src-tauri/gen/apple as it is instead of running \`tauri ios init\`
 `;
 
-const FLAGS = { '--dry-run': 'dryRun', '--ios-only': 'iosOnly', '--small-family': 'smallFamily' } as const;
+const FLAGS = { '--dry-run': 'dryRun', '--ios-only': 'iosOnly', '--small-family': 'smallFamily', '--no-ios-init': 'noIosInit' } as const;
 const FILES = { '--font': 'fonts', '--asset': 'assets' } as const;
 const HELP = new Set(['help', '--help', '-h']);
 
@@ -31,6 +32,7 @@ interface CommandOptions {
   dryRun?: true;
   iosOnly?: true;
   smallFamily?: true;
+  noIosInit?: true;
   /** True for `--app-group`, or the name that follows its `=`. */
   appGroup?: string | true;
 }

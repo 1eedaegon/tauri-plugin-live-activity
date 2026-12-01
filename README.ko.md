@@ -114,8 +114,10 @@ npx tauri-plugin-live-activity setup
 ```
 
 `setup`은 플러그인 권한을 허용하고, Android 최소 버전을 API 26으로 올리고, Mac에서는 액티비티를 그리는
-위젯 확장을 Xcode 프로젝트에 추가합니다. `tauri ios init` 뒤에 실행하고, `src-tauri/gen/apple`을 새로
-만들 때마다 다시 실행합니다. `--dry-run`은 바꿀 내용만 보여 줍니다.
+위젯 확장을 Xcode 프로젝트에 추가합니다. `src-tauri/gen/apple`이 없으면 앱의 `tauri ios init`으로 먼저
+만듭니다. 언제 다시 실행해도 됩니다: 이미 된 것은 그대로 두고 빠진 것만 합니다. `--dry-run`은 바꿀 내용만 보여
+주고, 모든 옵션은 [setup이 하는 일](https://github.com/1eedaegon/tauri-plugin-live-activity/blob/main/docs/usage.md#what-setup-does)에
+있습니다.
 
 ## React와 TSX
 
@@ -435,8 +437,8 @@ tauri-plugin-live-activity는 커뮤니티 플러그인이고, Tauri 공식 플�
 iOS 16.1 이상에서 ActivityKit Live Activity를 시작, 갱신, 종료하고, 잠금 화면과 Dynamic Island에 그립니다.
 
 **Xcode에서 Widget Extension을 손으로 넣어야 하나요?** 아니요. `npx tauri-plugin-live-activity setup`이 활동을
-그리는 위젯 확장을 `src-tauri/gen/apple`의 Xcode 프로젝트에 넣습니다. `gen/apple`을 새로 만들 때마다 다시
-실행하세요.
+그리는 위젯 확장을 `src-tauri/gen/apple`의 Xcode 프로젝트에 넣고, 그 프로젝트가 없으면 앱의 `tauri ios init`으로
+먼저 만듭니다. 언제 다시 실행해도 빠진 것만 합니다.
 
 **Android Live Updates를 지원하나요?** 네. Android 16 (API 36) 이상에서는 시스템과 사용자 설정이 허락하면 승격된
 Live Update를 요청하고, 그 밖에는 Android 8.0 (API 26)부터 같은 요청이 진행 중 알림으로 보입니다.

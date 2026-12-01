@@ -49,6 +49,11 @@ in the app's build.
   `bundle.android.minSdkVersion` to 26 in `tauri.conf.json`, which `tauri android init` reads,
   and `minSdk` in `src-tauri/gen/android/app/build.gradle.kts` when that project exists. The
   plugin's manifest adds the notification permissions and its receivers when Gradle merges it.
+- **The Xcode project**, on a Mac: when `src-tauri/gen/apple` is not there, it runs `tauri ios init --ci` first,
+  with the app's own Tauri CLI (`node_modules/.bin/tauri`, else `cargo tauri`), and goes on with the iOS steps in
+  the same run. The init's own output shows as it runs: it may install what iOS builds need first, such as
+  `libimobiledevice` with Homebrew, which can take minutes. A folder that is there is left to the steps below.
+  Without a Tauri CLI, or with `--no-ios-init`, it skips iOS and says so; an init that fails is left to do.
 - **iOS**, on a Mac, once `src-tauri/gen/apple` exists:
   - adds `NSSupportsLiveActivities` = true to `src-tauri/Info.ios.plist`, which Tauri merges into
     the app's Info.plist when it builds;
@@ -83,8 +88,9 @@ as [iOS setup](ios-integration.md) describes.
 Run it again:
 
 - when `src-tauri/gen/apple` is made from scratch, for example after you delete it and run
-  `tauri ios init`: the new `project.yml` does not include `live-activity.yml`. A `tauri ios init`
-  over an existing folder keeps `project.yml` (checked with Tauri CLI 2.12.4);
+  `tauri ios init` yourself: the new `project.yml` does not include `live-activity.yml`. A `tauri ios init`
+  over an existing folder keeps `project.yml` (checked with Tauri CLI 2.12.4). Delete the folder and run setup
+  alone, and it runs the init itself;
 - after a plugin update: it rewrites `live-activity.yml` for activitykit's folder of the new
   version, whose path changes with each activitykit revision, and names a widget file that
   differs from the new template;
@@ -99,6 +105,7 @@ Run it again:
 | `--asset <file>` | Puts a `.png`, `.jpg`, `.jpeg`, `.pdf` or `.svg` image in the widget's asset catalog; repeatable |
 | `--app-group[=<id>]` | Gives both targets an App Group for `writeImage`, `group.<app identifier>` unless named; kept on later runs |
 | `--small-family` | Has the widget draw a layout's [`small` region](#a-watch-and-a-car) on a paired Apple Watch and in CarPlay; kept on later runs |
+| `--no-ios-init` | Leaves an app without `src-tauri/gen/apple` as it is, instead of running `tauri ios init` |
 
 It exits with 0 when everything is set up, 1 when something is left to do (listed under
 "To do") or it could not start, such as a `--font` file that does not exist, and 2 for an

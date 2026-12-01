@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+Built on liveactivity 1.1.0, activitykit 1.0.1 and liveupdate 0.12.3, as 1.1.0.
+
+- **`setup` in one run** (Mac): on an app without `src-tauri/gen/apple` it runs `tauri ios init --ci` with the app's
+  own Tauri CLI first, then adds the widget extension, so `cargo add`, `npm i` and `setup` set an app up. An app
+  that has the folder is left as it was; a later run does only what is missing. `--no-ios-init` keeps the old way,
+  and so does an app without a Tauri CLI: iOS is skipped with a message. An init that fails is a step left to do, and
+  setup exits 1 where it used to skip iOS with 0 (TP-SETUP-10).
+- The README's install step links to all of setup's options.
+
 ## 1.1.0
 
 Built on liveactivity 1.1.0, activitykit 1.0.1 and liveupdate 0.12.3, as 1.0.0.

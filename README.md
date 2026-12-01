@@ -114,8 +114,11 @@ Then register the plugin in `src-tauri/src/lib.rs`:
 ```
 
 `setup` grants the plugin's permissions, raises the Android minimum to API 26 and, on a Mac, adds the
-widget extension that draws the activity to the Xcode project. Run it after `tauri ios init`, and again
-whenever `src-tauri/gen/apple` is made from scratch. `--dry-run` shows what it would change.
+widget extension that draws the activity to the Xcode project, which it first makes with the app's
+`tauri ios init` when `src-tauri/gen/apple` is not there. Run it again at any time: it leaves what is set up as it
+is and does what is missing. `--dry-run` shows what it would change, and
+[What setup does](https://github.com/1eedaegon/tauri-plugin-live-activity/blob/main/docs/usage.md#what-setup-does)
+has all its options.
 
 ## React and TSX
 
@@ -446,8 +449,8 @@ is a community plugin; Tauri has no official one. With it a Tauri 2 app starts, 
 Activities on iOS 16.1 and later, drawn on the Lock Screen and in the Dynamic Island.
 
 **Do I have to add a Widget Extension in Xcode by hand?** No. `npx tauri-plugin-live-activity setup` adds the widget
-extension that draws the activity to the Xcode project in `src-tauri/gen/apple`. Run it again whenever `gen/apple` is
-made from scratch.
+extension that draws the activity to the Xcode project in `src-tauri/gen/apple`, and first makes that project with the
+app's `tauri ios init` when it is not there. Run it again at any time: it does only what is missing.
 
 **Does it support Android Live Updates?** Yes. On Android 16 (API 36) and later the plugin asks for a promoted Live
 Update where the system and the person's settings allow one; elsewhere, from Android 8.0 (API 26), the same request
