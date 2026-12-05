@@ -23,7 +23,7 @@ export const ACTIVITYKIT = 'activitykit';
 export const PERMISSIONS: readonly string[] = [
   'live-activity:default',
   ...['request-permissions', 'open-exact-alarm-settings', 'open-promotion-settings', 'start', 'update', 'end', 'start-layout',
-    'update-layout', 'end-layout', 'write-image']
+    'update-layout', 'replace-layout', 'end-layout', 'write-image']
     .map(command => `live-activity:allow-${command}`),
 ];
 // The plugin's Android library needs API 26: Tauri's Jackson runtime fails below it.

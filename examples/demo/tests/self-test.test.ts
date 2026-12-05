@@ -14,7 +14,7 @@ type API = Parameters<typeof runLifecycleChecks>[0];
 
 /** A function of the API that the lifecycle test calls, by its name. */
 type Method = 'getCapabilities' | 'checkPermissions' | 'start' | 'update' | 'end' | 'list'
-  | 'startLayout' | 'updateLayout' | 'endLayout' | 'listLayout' | 'pushTokens';
+  | 'startLayout' | 'updateLayout' | 'replaceLayout' | 'endLayout' | 'listLayout' | 'pushTokens';
 
 /**
  * What the fake answers a call of `Name` with: what the API answers; of the capabilities and of the permissions, only
@@ -102,8 +102,12 @@ function passingSteps(): Step[] {
     ...interactionSteps([]),
     ...smallSteps([]),
     ...pendingSteps(),
+    ...replaceSteps(),
   ];
 }
+
+/** The steps before the replace: the run as it was before it, for the cases that change what comes before. */
+const beforeReplace = (): Step[] => passingSteps().slice(0, -replaceSteps().length);
 
 const nodesRecord = (
   revision: number, values: LayoutValues, state: ActivityState, degradedFeatures: readonly string[],
@@ -143,6 +147,35 @@ function pendingSteps(): Step[] {
   ];
 }
 
+const replacedRecord = (revision: number, values: LayoutValues, state: ActivityState = 'active'): LayoutActivityRecord => ({
+  ...layoutRecord(revision, 'x', state), id: 'layout-replace', activityKey: 'integration-replace:test', snapshot: { revision, values } });
+
+/**
+ * Another layout for a running activity: a start, an update, an update that brings a layout, the replace and the same
+ * replace again, an update of the new values, one of the start's, and the end.
+ */
+function replaceSteps(): Step[] {
+  return [
+    { method: 'startLayout', result: replacedRecord(0, { status: 'On the way', done: 0.5 }) },
+    { method: 'updateLayout', result: replacedRecord(1, { status: 'Around the corner', done: 0.8 }) },
+    { method: 'updateLayout', error: { code: 'INVALID_INPUT' } },
+    { method: 'replaceLayout', result: replacedRecord(2, { arrived: 'At the door' }) },
+    { method: 'replaceLayout', result: replacedRecord(2, { arrived: 'At the door' }) },
+    { method: 'updateLayout', result: replacedRecord(3, { arrived: 'Thank you' }) },
+    { method: 'updateLayout', error: { code: 'INVALID_INPUT' } },
+    { method: 'endLayout', result: replacedRecord(3, { arrived: 'Thank you' }, 'ended') },
+  ];
+}
+
+/** On an Android device that changes no notification style, the replace is refused and the activity ends as it was. */
+function refusedReplaceSteps(): Step[] {
+  return [
+    ...replaceSteps().slice(0, 3),
+    { method: 'replaceLayout', error: { code: 'UNSUPPORTED_FEATURE' } },
+    { method: 'endLayout', result: replacedRecord(1, { status: 'Around the corner', done: 0.8 }, 'ended') },
+  ];
+}
+
 /** A scheduled start where the system starts nothing later. */
 const refusedSteps = (): Step[] => [{ method: 'startLayout', error: { code: 'UNSUPPORTED_FEATURE' } }];
 
@@ -160,6 +193,7 @@ function androidSteps(): Step[] {
       // A notification has no place for the small region either.
       ...smallSteps(['nativeLiveActivity', 'layout.small']),
       ...refusedSteps(),
+      ...refusedReplaceSteps(),
     ]);
 }
 
@@ -168,7 +202,7 @@ test('runs start/update/end and generation safety checks through the supplied pu
   const harness = scripted(passingSteps());
   const report = await runLifecycleChecks(harness.api, 'test');
   assert.equal(report.status, 'passed', JSON.stringify(report));
-  assert.equal(report.checks.length, 31);
+  assert.equal(report.checks.length, 38);
   assert.equal(report.checks.every(check => check.passed), true);
   assert.equal(harness.consumed(), true);
   assert.deepEqual(member(harness.calls[2]?.input, 'snapshot'), snapshot);
@@ -202,25 +236,43 @@ test('runs start/update/end and generation safety checks through the supplied pu
     'the layout with a small region ends',
   ]);
   // A start ten minutes ahead, the same start for another time, an update, the list and the end.
-  const later = harness.calls.slice(28).map(({ method, input }) => [method, input]);
+  const later = harness.calls.slice(28, 33).map(({ method, input }) => [method, input]);
   assert.ok(number(member(later[0]?.[1], 'scheduled', 'at')) > Date.now() + 500_000);
   assert.equal(jsonObject(later[1]?.[1]).activityKey, jsonObject(later[0]?.[1]).activityKey);
   assert.equal(member(later[1]?.[1], 'scheduled', 'at'), number(member(later[0]?.[1], 'scheduled', 'at')) + 60_000);
   assert.deepEqual(later.slice(2).map(([method]) => method), ['updateLayout', 'listLayout', 'endLayout']);
   assert.deepEqual(later[4]?.[1], { id: 'layout-later', policy: { kind: 'immediate' } });
+  // Another layout: an update before it, one with a layout that is refused, the replace twice, the new values, the
+  // start's values refused, the end.
+  const replaced = harness.calls.slice(33).map(({ method, input }) => [method, input]);
+  assert.deepEqual(replaced.map(([method]) => method),
+    ['startLayout', 'updateLayout', 'updateLayout', 'replaceLayout', 'replaceLayout', 'updateLayout', 'updateLayout', 'endLayout']);
+  assert.deepEqual(member(replaced[3]?.[1], 'layout'), { lockScreen: { type: 'text', bind: 'arrived' } });
+  assert.deepEqual(replaced[4]?.[1], replaced[3]?.[1]);
+  assert.deepEqual(member(replaced[2]?.[1], 'layout'), member(replaced[3]?.[1], 'layout'));
+  assert.deepEqual(member(replaced[6]?.[1], 'snapshot'), { revision: 4, values: { status: 'Late', done: 1 } });
+  assert.deepEqual(report.checks.slice(-7).map(check => check.name), [
+    'a layout updates before another layout replaces it',
+    'an update that brings a layout is refused',
+    'a replace brings another layout with its values',
+    'the same replace again answers the record',
+    'an update after the replace sends values of the new layout',
+    'an update with the values of the start is refused after the replace',
+    'the replaced layout ends',
+  ]);
 });
 
 // TP-E2E-4
 test('a scheduled start that is refused is one passed check, and a layout that leaves a node out unexpectedly fails', async () => {
   // An iOS before 26: everything as on iOS 26 up to the scheduled start, which the system refuses.
-  const older = scripted([...passingSteps().slice(0, -5), ...refusedSteps()]);
+  const older = scripted([...beforeReplace().slice(0, -5), ...refusedSteps(), ...replaceSteps()]);
   const report = await runLifecycleChecks(older.api, 'test');
   assert.equal(report.status, 'passed', JSON.stringify(report));
-  assert.equal(report.checks.length, 27);
-  assert.equal(report.checks.at(-1)?.name, 'a scheduled start is refused where the system starts nothing later');
+  assert.equal(report.checks.length, 34);
+  assert.equal(report.checks.at(-8)?.name, 'a scheduled start is refused where the system starts nothing later');
   assert.equal(older.consumed(), true);
   // A refusal for another reason is a failure.
-  const broken = scripted([...passingSteps().slice(0, -5), { method: 'startLayout', error: { code: 'NATIVE_ERROR', message: 'x' } }]);
+  const broken = scripted([...beforeReplace().slice(0, -5), { method: 'startLayout', error: { code: 'NATIVE_ERROR', message: 'x' } }]);
   assert.match(present((await runLifecycleChecks(broken.api, 'test')).error), /Expected UNSUPPORTED_FEATURE/);
   // iOS draws every node: one that it leaves out fails the run, and the activity is ended.
   const lossy = scripted([...passingSteps().slice(0, 23), { method: 'startLayout', result: nodesRecord(0, {}, 'active', ['layout.toggle']) },
@@ -231,7 +283,7 @@ test('a scheduled start that is refused is one passed check, and a layout that l
   assert.deepEqual(lossy.calls.at(-1)?.input, { id: 'layout-nodes', policy: { kind: 'immediate' } });
   // The small region. An iOS whose widget extension does not draw the small family, and one before iOS 18, name
   // it: the run passes, and the check says so.
-  const named = scripted([...passingSteps().slice(0, 26), ...smallSteps(['layout.small']), ...pendingSteps()]);
+  const named = scripted([...passingSteps().slice(0, 26), ...smallSteps(['layout.small']), ...pendingSteps(), ...replaceSteps()]);
   const told = await runLifecycleChecks(named.api, 'test');
   assert.equal(told.status, 'passed', JSON.stringify(told));
   assert.equal(told.checks[24]?.name, 'a layout with a small region starts, and its record names the region that is not drawn');
@@ -244,7 +296,7 @@ test('a scheduled start that is refused is one passed check, and a layout that l
   assert.deepEqual(lacking.calls.at(-1)?.input, { id: 'layout-small', policy: { kind: 'immediate' } });
   assert.equal(lacking.consumed(), true);
   // A scheduled start that is not pending fails, and the activity it began is ended.
-  const eager = scripted([...passingSteps().slice(0, -5), { method: 'startLayout', result: laterRecord('active') },
+  const eager = scripted([...beforeReplace().slice(0, -5), { method: 'startLayout', result: laterRecord('active') },
     { method: 'endLayout', result: laterRecord('ended') }]);
   const early = await runLifecycleChecks(eager.api, 'test');
   assert.match(present(early.error), /The scheduled start is active/);
@@ -257,9 +309,12 @@ test('ends a layout on Android with the default policy, which Android takes, and
   const report = await runLifecycleChecks(harness.api, 'test');
   assert.equal(report.status, 'passed', JSON.stringify(report));
   assert.deepEqual(member(harness.calls[18]?.input, 'policy'), { kind: 'default' });
+  // A device that changes no notification style refuses the replace, which the run expects, and ends the activity.
+  assert.deepEqual(harness.calls.slice(-2).map(({ method }) => method), ['replaceLayout', 'endLayout']);
+  assert.ok(report.checks.some(check => check.name === 'a replace that changes the notification style is refused where the device changes none'));
   // Android draws nothing of the small region and names it; a record that does not would fail the run.
   assert.ok(report.checks.some(check => check.name === 'a layout with a small region starts, and its record names the region that is not drawn'));
-  const silent = scripted([...androidSteps().slice(0, -3), { method: 'startLayout', result: smallRecord('active', ['nativeLiveActivity']) },
+  const silent = scripted([...androidSteps().slice(0, -3 - refusedReplaceSteps().length), { method: 'startLayout', result: smallRecord('active', ['nativeLiveActivity']) },
     { method: 'endLayout', result: smallRecord('ended', []) }]);
   assert.match(present((await runLifecycleChecks(silent.api, 'test')).error), /left out \["nativeLiveActivity"\]/);
   // A layout update that accepts a stale revision fails the run, and the layout activity is ended.
@@ -277,7 +332,8 @@ test('ends a layout on Android with the default policy, which Android takes, and
 
 /** The command that each function of the API invokes with a request, by the name that the fake was called by. */
 const COMMANDS: Readonly<Record<string | symbol, string>> = {
-  start: 'start', update: 'update', end: 'end', startLayout: 'start_layout', updateLayout: 'update_layout', endLayout: 'end_layout',
+  start: 'start', update: 'update', end: 'end', startLayout: 'start_layout', updateLayout: 'update_layout',
+  replaceLayout: 'replace_layout', endLayout: 'end_layout',
 };
 
 // TP-CONTRACT-9
@@ -298,7 +354,9 @@ test('every request of the lifecycle test, on iOS and on Android, is kept for Ru
       if (input === undefined) return;
       const after = started.get(member(input, 'id'));
       const request = JSON.stringify([method, input, after]);
-      const kept = cases.get(request) ?? { name: `on ${platform}, call ${index + 1}: ${String(method)}`, command: present(COMMANDS[method]), input, after };
+      // A request that the checks refuse comes back as INVALID_INPUT from the fake: Rust refuses it with that code.
+      const code = steps[index]?.error?.code === 'INVALID_INPUT' ? 'INVALID_INPUT' as const : undefined;
+      const kept = cases.get(request) ?? { name: `on ${platform}, call ${index + 1}: ${String(method)}`, command: present(COMMANDS[method]), input, after, code };
       cases.set(request, kept);
       const answered = member(present(steps[index]).result, 'id');
       if (method === 'startLayout' && answered !== undefined && !started.has(answered)) started.set(answered, kept.name);
@@ -306,7 +364,9 @@ test('every request of the lifecycle test, on iOS and on Android, is kept for Ru
   }
   const kept = [...cases.values()];
   // Every update and end of a layout follows a start of the run, the end with final content among them.
-  for (const { name, command, after } of kept) assert.equal(after !== undefined, ['update_layout', 'end_layout'].includes(command), name);
+  for (const { name, command, after } of kept) {
+    assert.equal(after !== undefined, ['update_layout', 'replace_layout', 'end_layout'].includes(command), name);
+  }
   keep(t, 'demo-self-test', kept);
 });
 

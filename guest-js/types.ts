@@ -956,7 +956,7 @@ export interface LayoutStartInput {
   readonly schemaVersion: 2;
   /** Explicitly permits or forbids selection of the notification fallback. */
   readonly fallback: Fallback;
-  /** Fixed for this generation; updates replace the values only. */
+  /** Updates replace the values only; `replaceLayout` replaces the layout too. */
   readonly layout: Layout;
   /** Between 1 and 24 styles by token; a token follows the rule for value keys. */
   readonly styles?: { readonly [token: string]: LayoutStyle };
@@ -976,6 +976,20 @@ export interface LayoutUpdateInput {
   /** Complete replacement snapshot, not a partial update. */
   readonly snapshot: LayoutSnapshot;
   /** An alert that comes with the update; without it the update is silent. */
+  readonly alert?: LayoutAlert;
+}
+
+/**
+ * Another layout for a running layout activity, with its styles and values, at a revision above the last one. The
+ * activity keeps its key, id and fallback; later updates keep the keys and types of these values.
+ */
+export interface LayoutReplaceInput {
+  readonly id: string;
+  readonly layout: Layout;
+  /** Styles by token in place of the ones the activity shows; without it the activity shows none. */
+  readonly styles?: { readonly [token: string]: LayoutStyle };
+  readonly snapshot: LayoutSnapshot;
+  /** An alert that comes with the replace; without it the replace is silent. */
   readonly alert?: LayoutAlert;
 }
 

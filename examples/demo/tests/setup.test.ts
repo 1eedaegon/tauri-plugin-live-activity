@@ -54,7 +54,7 @@ test('the app turns on the Samsung Now Bar extras and grants the layout commands
   assert.deepEqual(member(config, 'plugins', 'live-activity'), { android: { samsungNowBar: true } });
   const permissions = list(member(JSON.parse(read('../src-tauri/capabilities/default.json')), 'permissions'), 'the permissions');
   for (const permission of ['core:default', 'live-activity:allow-start-layout', 'live-activity:allow-update-layout',
-    'live-activity:allow-end-layout']) assert.ok(permissions.includes(permission), permission);
+    'live-activity:allow-replace-layout', 'live-activity:allow-end-layout']) assert.ok(permissions.includes(permission), permission);
 });
 
 test('the page draws its two ornaments itself, and has neither as a character', () => {

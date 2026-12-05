@@ -6,8 +6,8 @@
 
 use liveactivity::{
     ActivityRecord, BackendContext, BackendFuture, Capabilities, EndInput, LayoutActivityRecord,
-    LayoutEndInput, LayoutStartInput, LayoutUpdateInput, LiveActivityBackend, PermissionKind,
-    Permissions, PushTokens, Result, StartInput, UpdateInput,
+    LayoutEndInput, LayoutReplaceInput, LayoutStartInput, LayoutUpdateInput, LiveActivityBackend,
+    PermissionKind, Permissions, PushTokens, Result, StartInput, UpdateInput,
 };
 use std::sync::Arc;
 
@@ -98,6 +98,15 @@ pub trait BackendLayer: Send + Sync + 'static {
         next: &'a dyn LiveActivityBackend,
     ) -> BackendFuture<'a, LayoutActivityRecord> {
         next.update_layout(input)
+    }
+
+    /// Replaces the layout of a layout activity, with its values.
+    fn replace_layout<'a>(
+        &'a self,
+        input: LayoutReplaceInput,
+        next: &'a dyn LiveActivityBackend,
+    ) -> BackendFuture<'a, LayoutActivityRecord> {
+        next.replace_layout(input)
     }
 
     /// Ends a layout activity.
@@ -227,6 +236,14 @@ impl<T: BackendLayer + ?Sized> BackendLayer for Arc<T> {
         (**self).update_layout(input, next)
     }
 
+    fn replace_layout<'a>(
+        &'a self,
+        input: LayoutReplaceInput,
+        next: &'a dyn LiveActivityBackend,
+    ) -> BackendFuture<'a, LayoutActivityRecord> {
+        (**self).replace_layout(input, next)
+    }
+
     fn end_layout<'a>(
         &'a self,
         input: LayoutEndInput,
@@ -321,6 +338,10 @@ impl<L: BackendLayer> LiveActivityBackend for Layered<L> {
 
     fn update_layout(&self, input: LayoutUpdateInput) -> BackendFuture<'_, LayoutActivityRecord> {
         self.layer.update_layout(input, self.next.as_ref())
+    }
+
+    fn replace_layout(&self, input: LayoutReplaceInput) -> BackendFuture<'_, LayoutActivityRecord> {
+        self.layer.replace_layout(input, self.next.as_ref())
     }
 
     fn end_layout(&self, input: LayoutEndInput) -> BackendFuture<'_, LayoutActivityRecord> {

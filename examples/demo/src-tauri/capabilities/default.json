@@ -16,6 +16,7 @@
     "live-activity:allow-end",
     "live-activity:allow-start-layout",
     "live-activity:allow-update-layout",
+    "live-activity:allow-replace-layout",
     "live-activity:allow-end-layout",
     "geolocation:allow-check-permissions",
     "geolocation:allow-request-permissions",

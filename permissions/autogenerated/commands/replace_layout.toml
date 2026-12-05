@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-replace-layout"
+description = "Enables the replace_layout command without any pre-configured scope."
+commands.allow = ["replace_layout"]
+
+[[permission]]
+identifier = "deny-replace-layout"
+description = "Denies the replace_layout command without any pre-configured scope."
+commands.deny = ["replace_layout"]

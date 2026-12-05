@@ -352,6 +352,11 @@ On the Lock Screen the card has no margin and shows a narrower layout in its mid
 node that should reach an edge a style with `frame: { maxWidth: 'infinity', alignment: 'leading' }`.
 [More](https://github.com/1eedaegon/tauri-plugin-live-activity/blob/main/docs/usage.md#placement-on-the-lock-screen)
 
+`replaceLayout` gives a running activity another layout with the values of that layout, such as the card of a
+delivery that has arrived; updates after it send values of the new layout. On iOS the widget extension has to be built
+again after `setup`, and on Android a change of notification style needs `androidPresentation.styleChange`.
+[More](https://github.com/1eedaegon/tauri-plugin-live-activity/blob/main/docs/usage.md#another-layout-while-it-runs)
+
 ## Pushes
 
 A server updates, ends or starts activities through APNs on iOS. Start with `push: 'token'` (or `{ channel }` on

@@ -11,16 +11,18 @@ use std::{
     path::Path,
 };
 use tauri_plugin_live_activity::{
-    LayoutEndInput, LayoutStartInput, LayoutUpdateInput, Validate, parse_request, validate_request,
+    LayoutEndInput, LayoutReplaceInput, LayoutStartInput, LayoutUpdateInput, Validate,
+    parse_request, validate_request,
 };
 
 /// The commands whose requests the checks judge.
-const COMMANDS: [&str; 6] = [
+const COMMANDS: [&str; 7] = [
     "start",
     "update",
     "end",
     "start_layout",
     "update_layout",
+    "replace_layout",
     "end_layout",
 ];
 
@@ -65,8 +67,9 @@ fn typed<T: DeserializeOwned + Validate>(label: &str, command: &str, input: &Val
 }
 
 /// What the checks say of `case`, which `label` names: nothing when they take it, else the code of the refusal.
-/// `starts` are the starts of its file that came before it and were taken, by name.
-fn verdict(label: &str, case: &Case, starts: &BTreeMap<&str, &Value>) -> Option<String> {
+/// `starts` are the starts of its file that came before it and were taken, by name, each as its activity is after
+/// the replaces that were taken since.
+fn verdict(label: &str, case: &Case, starts: &BTreeMap<&str, LayoutStartInput>) -> Option<String> {
     let command = case.command.as_str();
     // The checks refuse an unknown command as they refuse a wrong request, so a case that is to be refused would
     // pass with a misspelt one.
@@ -75,24 +78,28 @@ fn verdict(label: &str, case: &Case, starts: &BTreeMap<&str, &Value>) -> Option<
     let Some(after) = &case.after else {
         return alone.err().map(|error| error.code);
     };
-    let follows = matches!(command, "update_layout" | "end_layout");
+    let follows = matches!(command, "update_layout" | "replace_layout" | "end_layout");
     assert!(
         follows,
-        "{label}: only an update or an end of a layout follows a start"
+        "{label}: only an update, a replace or an end of a layout follows a start"
     );
-    assert_eq!(
-        alone,
-        Ok(()),
-        "{label}: refused on its own, though it follows a start"
-    );
+    // A request that the checks refuse on its own, such as an update that brings a layout, is refused so after a
+    // start too.
+    if let Err(error) = alone {
+        return Some(error.code);
+    }
     let start = starts
         .get(after.as_str())
         .unwrap_or_else(|| panic!("{label}: no start before it is named {after:?}"));
-    let start: LayoutStartInput = typed(label, "start_layout", start);
-    let against = if command == "update_layout" {
-        start.validate_update(&typed::<LayoutUpdateInput>(label, command, &case.input))
-    } else {
-        start.validate_end(&typed::<LayoutEndInput>(label, command, &case.input))
+    let against = match command {
+        "update_layout" => {
+            start.validate_update(&typed::<LayoutUpdateInput>(label, command, &case.input))
+        }
+        // The activity as the replace leaves it: another layout and its values under the start's key and options.
+        "replace_layout" => start
+            .replaced_by(&typed::<LayoutReplaceInput>(label, command, &case.input))
+            .validate(),
+        _ => start.validate_end(&typed::<LayoutEndInput>(label, command, &case.input)),
     };
     against.err().map(|error| error.code)
 }
@@ -110,8 +117,19 @@ fn every_request_built_in_typescript_gets_its_verdict_from_the_checks_of_the_com
             let label = format!("{file}: {}", case.name);
             assert!(names.insert(&case.name), "{label}: the name is there twice");
             assert_eq!(verdict(&label, case, &starts), case.code, "{label}");
-            if case.command == "start_layout" && case.code.is_none() {
-                starts.insert(case.name.as_str(), &case.input);
+            if case.code.is_some() {
+                continue;
+            }
+            if case.command == "start_layout" {
+                let start = typed(&label, "start_layout", &case.input);
+                starts.insert(case.name.as_str(), start);
+            }
+            // A replace that was taken: what follows its start is judged against the activity it left.
+            if let (Some(after), "replace_layout") = (&case.after, case.command.as_str()) {
+                let replace: LayoutReplaceInput = typed(&label, "replace_layout", &case.input);
+                if let Some(start) = starts.get_mut(after.as_str()) {
+                    *start = start.replaced_by(&replace);
+                }
             }
         }
     }
@@ -120,11 +138,15 @@ fn every_request_built_in_typescript_gets_its_verdict_from_the_checks_of_the_com
     let all = || files.iter().flat_map(|(_, cases)| cases);
     let refused_alone = all().any(|case| case.after.is_none() && case.code.is_some());
     assert!(refused_alone, "no request is refused on its own");
-    for command in ["update_layout", "end_layout"] {
+    for command in ["update_layout", "replace_layout", "end_layout"] {
         let following = || all().filter(|case| case.after.is_some() && case.command == command);
         let refused = following().any(|case| case.code.is_some());
         let taken = following().any(|case| case.code.is_none());
-        assert!(refused, "no {command} is refused after its start");
+        // A replace is refused by a device, not by the checks, in the files that the demo writes.
+        assert!(
+            refused || command == "replace_layout",
+            "no {command} is refused after its start"
+        );
         assert!(taken, "no {command} is taken after its start");
     }
 }

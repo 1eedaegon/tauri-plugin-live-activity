@@ -15,7 +15,7 @@ import { LAYOUT_FIXTURES, contract } from '../tools/activitykit.ts';
 import * as activity from '../dist-js/index.js';
 import type {
   ActionEvent, ActivityRecord, ErrorCode, Layout, LayoutActivityRecord, LayoutBound, LayoutEndInput, LayoutNode, LayoutPush,
-  LayoutStartInput, LayoutUpdateInput, OpenedEvent, Permissions, ProgressSnapshot, PushedEvent, PushTarget, PushToStartTokenEvent,
+  LayoutReplaceInput, LayoutStartInput, LayoutUpdateInput, OpenedEvent, Permissions, ProgressSnapshot, PushedEvent, PushTarget, PushToStartTokenEvent,
   PushTokenEvent, StartInput,
   StartedEvent, StateEvent, UpdateInput, UpdatedEvent,
 } from '../dist-js/index.js';
@@ -175,10 +175,17 @@ const layoutInput: LayoutStartInput = deepFreeze({
 const layoutRecord: LayoutActivityRecord = deepFreeze({ id: 'opaque-layout-handle', activityKey: layoutInput.activityKey, schemaVersion: 2, snapshot: layoutInput.snapshot, backend: 'activityKit', state: 'active', visibility: 'unknown', degradedFeatures: [], promotionRequested: false, promotionState: 'notApplicable' });
 const layoutUpdate: LayoutUpdateInput = deepFreeze({ id: layoutRecord.id, snapshot: { revision: 1, values: { ...values, progress: 0.5 } } });
 const layoutEnd: LayoutEndInput = deepFreeze({ id: layoutRecord.id, policy: { kind: 'immediate' } });
+// Another layout for the running activity: a title alone, bound to a value of its own.
+const layoutReplace: LayoutReplaceInput = deepFreeze({
+  id: layoutRecord.id,
+  layout: { lockScreen: { type: 'text', bind: 'arrived' } },
+  snapshot: { revision: 2, values: { arrived: 'At the door' } },
+});
 
 for (const [name, command, args, result] of [
   ['startLayout', 'start_layout', [layoutInput], layoutRecord],
   ['updateLayout', 'update_layout', [layoutUpdate], { ...layoutRecord, snapshot: layoutUpdate.snapshot }],
+  ['replaceLayout', 'replace_layout', [layoutReplace], { ...layoutRecord, snapshot: layoutReplace.snapshot }],
   ['endLayout', 'end_layout', [layoutEnd], { ...layoutRecord, state: 'ended' }],
   ['listLayout', 'list_layout', [], [layoutRecord]],
 ] satisfies readonly CommandRow<[command: string], [result: unknown]>[]) {
@@ -210,6 +217,7 @@ for (const [name, args, code] of [
   ['startLayout', [layoutInput], 'PAYLOAD_TOO_LARGE'],
   ['startLayout', [layoutInput], 'CONFIGURATION_REQUIRED'],
   ['updateLayout', [layoutUpdate], 'INVALID_INPUT'],
+  ['replaceLayout', [layoutReplace], 'UNSUPPORTED_FEATURE'],
   ['endLayout', [layoutEnd], 'NOT_FOUND'],
   ['listLayout', [], 'UNSUPPORTED_PLATFORM'],
 ] satisfies readonly CommandRow<[], [code: ErrorCode]>[]) {
@@ -1027,6 +1035,7 @@ const send: Readonly<Record<string, (request: unknown) => Promise<unknown>>> = {
   update: request => activity.update(unchecked<UpdateInput>(request)),
   start_layout: request => activity.startLayout(unchecked<LayoutStartInput>(request)),
   update_layout: request => activity.updateLayout(unchecked<LayoutUpdateInput>(request)),
+  replace_layout: request => activity.replaceLayout(unchecked<LayoutReplaceInput>(request)),
   end_layout: request => activity.endLayout(unchecked<LayoutEndInput>(request)),
 };
 const starts = layoutFixtures.valid.filter(({ command }) => command === 'start_layout');
@@ -1040,6 +1049,23 @@ const each = async <Fixture extends NamedFixture>(cases: readonly Fixture[], che
   }
 };
 
+// TP-JS-8
+test('replaceLayout sends another layout with its values to replace_layout, and updateLayout keeps to update_layout', async () => {
+  const calls: NativeCall[] = [];
+  mockIPC((nativeCommand, payload?: InvokeArgs) => {
+    calls.push({ nativeCommand, payload });
+    return { ...layoutRecord, snapshot: layoutReplace.snapshot };
+  });
+  const styled: LayoutReplaceInput = deepFreeze({ ...layoutReplace, styles: { title: { font: 'headline' } } });
+  await activity.replaceLayout(styled);
+  await activity.updateLayout(deepFreeze({ id: layoutRecord.id, snapshot: { revision: 3, values: { arrived: 'Thank you' } } }));
+  assert.deepEqual(calls, [
+    { nativeCommand: 'plugin:live-activity|replace_layout', payload: { input: styled } },
+    { nativeCommand: 'plugin:live-activity|update_layout',
+      payload: { input: { id: layoutRecord.id, snapshot: { revision: 3, values: { arrived: 'Thank you' } } } } },
+  ]);
+});
+
 // TP-JS-1
 test('sends every valid layout fixture to its command unchanged', async () => {
   const commands = new Set(layoutFixtures.valid.map(({ command }) => command));
@@ -1052,8 +1078,10 @@ test('sends every valid layout fixture to its command unchanged', async () => {
       calls.push({ nativeCommand, payload });
       return reply;
     });
-    assert.deepEqual(await present(send[command], `a way to send ${command}`)(request), reply);
-    assert.deepEqual(calls, [{ nativeCommand: `plugin:live-activity|${command}`, payload: { input } }]);
+    // activitykit's contract replaces a layout with an update that brings one; this API sends it as `replaceLayout`.
+    const native = command === 'update_layout' && 'layout' in input ? 'replace_layout' : command;
+    assert.deepEqual(await present(send[native], `a way to send ${native}`)(request), reply);
+    assert.deepEqual(calls, [{ nativeCommand: `plugin:live-activity|${native}`, payload: { input } }]);
   });
 });
 
@@ -1346,10 +1374,14 @@ const compileModule = (name: string, source: string): SpawnSyncReturns<string> =
   ], { encoding: 'utf8' });
 };
 
-// TP-JS-5
+// TP-JS-5, TP-JS-8
 test('the declarations take every valid layout fixture and the members beside the schema, and refuse what the contract refuses of the new ones', () => {
   const inputs = (command: string): JsonObject[] => layoutFixtures.valid.filter(fixture => fixture.command === command).map(({ input }) => input);
   const accepted = <Fixture extends { readonly code: unknown }>(given: readonly Fixture[]): Fixture[] => given.filter(({ code }) => code === undefined);
+  // activitykit's contract replaces a layout with an update that brings one: `LayoutReplaceInput` here.
+  const updates = [...inputs('update_layout'), ...accepted(layoutFixtures.updates).map(({ update }) => update)];
+  const replacing = (update: unknown): boolean => typeof update === 'object' && update !== null && 'layout' in update;
+  const replaces = updates.filter(replacing);
   const typed = (name: string, type: string, values: readonly unknown[]): string => `export const ${name}: readonly plugin.${type}[] = ${JSON.stringify(values, null, 1)};\n`;
   const alert = { title: 'Your ride', body: 'It starts now', sound: 'chime.aiff' };
   const taken = compileModule('taken', [
@@ -1358,7 +1390,8 @@ test('the declarations take every valid layout fixture and the members beside th
       // What the liveactivity crate takes with a start beside activitykit's schema.
       { ...layoutInput, ios: { transient: true }, scheduled: { at: 1_900_000_000_000, alert }, push: 'token' },
     ]),
-    typed('updates', 'LayoutUpdateInput', [...inputs('update_layout'), ...accepted(layoutFixtures.updates).map(({ update }) => update), { ...layoutUpdate, alert }]),
+    typed('updates', 'LayoutUpdateInput', [...updates.filter(update => !replacing(update)), { ...layoutUpdate, alert }]),
+    typed('replaces', 'LayoutReplaceInput', [...replaces, layoutReplace, { ...layoutReplace, styles: { title: { font: 'headline' } }, alert }]),
     typed('ends', 'LayoutEndInput', [...inputs('end_layout'), ...accepted(layoutFixtures.ends).map(({ end }) => end)]),
     // A region for a paired Apple Watch and CarPlay: one node, as the Lock Screen's.
     typed('layouts', 'Layout', [{ lockScreen: { type: 'text', value: 'a' }, small: { type: 'hstack', children: [{ type: 'text', value: 'a' }] } }]),

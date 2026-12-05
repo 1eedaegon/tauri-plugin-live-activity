@@ -184,6 +184,9 @@ fn desktop_layout_commands_validate_before_they_fail_explicitly() {
     let handle = app.handle().clone();
     let update = json!({"id":"id","snapshot":layout_start_input()["snapshot"]});
     let end = json!({"id":"id","policy":{"kind":"immediate"}});
+    // A replace brings a layout with the values of that layout.
+    let replace = json!({"id":"id","layout":layout_start_input()["layout"],
+        "snapshot":layout_start_input()["snapshot"]});
     tauri::async_runtime::block_on(async {
         let capabilities = commands::get_capabilities(handle.clone()).await.unwrap();
         assert_eq!(capabilities.layout, FeatureSupport::Unsupported);
@@ -191,9 +194,13 @@ fn desktop_layout_commands_validate_before_they_fail_explicitly() {
         for result in [
             commands::start_layout(handle.clone(), json!({})).await,
             commands::update_layout(handle.clone(), json!({})).await,
+            commands::replace_layout(handle.clone(), json!({})).await,
             commands::end_layout(handle.clone(), json!({})).await,
             commands::start_layout(handle.clone(), start_input()).await,
             commands::update_layout(handle.clone(), layout_start_input()).await,
+            // `update_layout` takes values alone, and `replace_layout` wants a layout.
+            commands::update_layout(handle.clone(), replace.clone()).await,
+            commands::replace_layout(handle.clone(), update.clone()).await,
         ] {
             assert_eq!(result.unwrap_err().code, "INVALID_INPUT");
         }
@@ -206,6 +213,7 @@ fn desktop_layout_commands_validate_before_they_fail_explicitly() {
         for result in [
             commands::start_layout(handle.clone(), layout_start_input()).await,
             commands::update_layout(handle.clone(), update.clone()).await,
+            commands::replace_layout(handle.clone(), replace.clone()).await,
             commands::end_layout(handle.clone(), end.clone()).await,
         ] {
             assert_eq!(result.unwrap_err().code, "UNSUPPORTED_PLATFORM");
@@ -223,6 +231,8 @@ fn desktop_layout_commands_validate_before_they_fail_explicitly() {
     assert_eq!(api.start_layout(start.clone()), Err(unsupported.clone()));
     let update = serde_json::from_value(update).unwrap();
     assert_eq!(api.update_layout(update), Err(unsupported.clone()));
+    let replace = serde_json::from_value(replace).unwrap();
+    assert_eq!(api.replace_layout(replace), Err(unsupported.clone()));
     assert_eq!(
         api.end_layout(serde_json::from_value(end).unwrap()),
         Err(unsupported.clone())

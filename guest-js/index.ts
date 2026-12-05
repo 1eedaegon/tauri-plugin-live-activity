@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import type {
   ActionEvent, ActivityRecord, Capabilities, EndInput, LayoutActivityRecord, LayoutEndInput, LayoutStartInput,
-  LayoutUpdateInput, OpenedEvent, PermissionKind, Permissions, PushedEvent, PushTarget, PushToStartTokenEvent,
+  LayoutReplaceInput, LayoutUpdateInput, OpenedEvent, PermissionKind, Permissions, PushedEvent, PushTarget, PushToStartTokenEvent,
   PushTokenEvent, PushTokens, HandledEvent, StartInput, StartedEvent, StateEvent, UnknownEvent, UpdateInput, UpdatedEvent,
 } from './types.js';
 
@@ -87,9 +87,18 @@ export function startLayout(input: LayoutStartInput): Promise<LayoutActivityReco
   return invoke('plugin:live-activity|start_layout', { input });
 }
 
-/** Replace every value with a newer revision; the layout stays as started. */
+/** Replace every value with a newer revision; the layout stays as it is. */
 export function updateLayout(input: LayoutUpdateInput): Promise<LayoutActivityRecord> {
   return invoke('plugin:live-activity|update_layout', { input });
+}
+
+/**
+ * Replace the layout of a running layout activity, with its styles and values, at a newer revision. Later updates
+ * keep the keys and types of these values. On Android a layout that takes another notification style needs
+ * `androidPresentation.styleChange`; on iOS the widget extension needs activitykit 1.1.0 (run setup again).
+ */
+export function replaceLayout(input: LayoutReplaceInput): Promise<LayoutActivityRecord> {
+  return invoke('plugin:live-activity|replace_layout', { input });
 }
 
 /** End this layout generation, with final content when `snapshot` is given. A late update cannot revive it. */

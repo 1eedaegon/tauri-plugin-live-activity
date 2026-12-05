@@ -1,3 +1,30 @@
+# 1.3.0 validation
+
+1.3.0 adds `replaceLayout` (`replace_layout`, TP-JS-8, TP-RUST-8) on liveactivity 1.2.1 with activitykit 1.1.0. The
+demo's lifecycle self-test gained a replace: a start, an update, an update that brings a layout (refused), the replace,
+the same replace again, an update of the new values, one of the start's keys (refused), the end.
+
+Checked before the release:
+
+- `cargo test` (also with `android-push`), clippy on the host and for `aarch64-linux-android`, `npm test`,
+  `npm run typecheck`, spec coverage, the liveupdate sync check.
+- The requests the self-test sends are judged by liveactivity's checks in `tests/typescript_requests.rs`, what follows
+  a replace against `start.replaced_by(&replace)`: the start's keys after the replace are `INVALID_INPUT`.
+- **Android emulator** (Android 16, API 36, x86_64), the demo in a debug build: the self-test through the WebView's
+  DevTools passed, 37 of 37, the replace among them (a bar before, text after, so the emulator offers `styleChange`);
+  no crash. liveactivity 1.2.0 ran out of stack at that first update in a debug build.
+- **iOS simulator** (iOS 26.2, hosted runner): the simulator suites passed, `DemoTests/test4`, which runs the
+  self-test, among them. `test10` passed on its retry, as it has before.
+
+Not proven: what the Lock Screen draws after a replace, which the self-test does not look at; a replace on a device; a
+push that replaces; `useLiveActivity`, which does not replace. Seen by liveactivity's session with another application
+on hosted iOS 18.5 simulators (Xcode 16.4), 12 replaces timed: 10 drawn within 2 s, one at 38 s, one not yet at 15 s
+when that run stopped waiting; updates of values took about 1.5 s each. One widget process lived through each run, and
+local iOS 18.0 and 26.3 simulators drew 10 replaces of 10 as fast as an update. The cause of the late ones is not known;
+a fresh simulator was seen to be as slow at a first start.
+
+The record of 1.2.1 follows.
+
 # 1.2.1 validation
 
 1.2.1 moves the plugin to liveactivity 1.1.2 (from 1.1.0) and activitykit 1.0.5 (from 1.0.1): an app built with Xcode

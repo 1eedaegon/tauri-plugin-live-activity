@@ -149,10 +149,10 @@ The three Tauri commands take `{ input: ... }`; `list_layout` takes no input.
 
 | Layer | Names |
 | --- | --- |
-| Tauri commands | `start_layout`, `update_layout`, `end_layout`, `list_layout`, `write_image` |
-| JavaScript | `startLayout`, `updateLayout`, `endLayout`, `listLayout`, `onAction`, `writeImage` |
-| Rust (`LiveActivity<R>`) | `start_layout`, `update_layout`, `end_layout`, `list_layout`, `on_action`, `write_image` |
-| Permissions | `allow-start-layout`, `allow-update-layout`, `allow-end-layout`, `allow-list-layout`, `allow-write-image`, and the matching `deny-` entries |
+| Tauri commands | `start_layout`, `update_layout`, `replace_layout`, `end_layout`, `list_layout`, `write_image` |
+| JavaScript | `startLayout`, `updateLayout`, `replaceLayout`, `endLayout`, `listLayout`, `onAction`, `writeImage` |
+| Rust (`LiveActivity<R>`) | `start_layout`, `update_layout`, `replace_layout`, `end_layout`, `list_layout`, `on_action`, `write_image` |
+| Permissions | `allow-start-layout`, `allow-update-layout`, `allow-replace-layout`, `allow-end-layout`, `allow-list-layout`, `allow-write-image`, and the matching `deny-` entries |
 
 The default permission set gains `allow-list-layout` only. The commands that change an activity
 need an explicit grant, as in v1.
