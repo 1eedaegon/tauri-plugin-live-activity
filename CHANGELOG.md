@@ -21,6 +21,9 @@ Built on liveactivity 1.1.2, from 1.1.0, with activitykit 1.0.5, from 1.0.1; liv
   Without setup the file still names the old activitykit's folder, which Cargo keeps: the app builds and ships with
   the new Rust side and the old widget, which still crashes on iOS 17. Check that `live-activity.yml` names
   `activitykit-1.0.5`.
+- liveactivity is asked for as `~1.1.2`, its 1.1 patches only: liveactivity 1.2 is taken in a later release, once it
+  has been checked through this plugin on Android and iOS. Plugin 1.0.0 to 1.2.0 ask for `1.0` or `1.1` and so take
+  liveactivity 1.2 at a `cargo update`.
 - `ifFullscreen` is drawn as StandBy's from iOS 18, not iOS 17 as the documents said. On iOS 17 the card in StandBy
   is drawn as on the Lock Screen: a node of `true` is left out and one of `false` drawn.
 - No API changes.
