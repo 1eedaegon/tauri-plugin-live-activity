@@ -20,7 +20,8 @@ test('liveactivity is one line of Cargo.toml and its test kit one more at the sa
   const lines = manifest.split('\n').filter(line => /^\s*(liveactivity|activitykit|liveupdate)\s*=/.test(line));
   assert.equal(lines.length, 2, lines.join('\n'));
   const [crate = '', kit = ''] = lines;
-  const version = present(/^liveactivity = "(\d+\.\d+\.\d+)"$/.exec(crate)?.[1], 'the version of liveactivity');
+  // A full version, or `~` before one where a release keeps to liveactivity's patches.
+  const version = present(/^liveactivity = "(~?\d+\.\d+\.\d+)"$/.exec(crate)?.[1], 'the version of liveactivity');
   // The tests of layers (TP-RUST-7) take liveactivity's memory backend and its checks of the contract, from the
   // version that the crate builds on.
   assert.equal(kit, `liveactivity = { version = "${version}", features = ["testkit"] }`);

@@ -418,9 +418,11 @@ Every node is an object with a `type`. Any node may also carry:
 - `ifStale`: `true` draws the node and its subtree only while the content is stale, `false` only while it is
   not. Android draws the layout as it is while fresh and names `layout.ifStale`.
 - `ifFullscreen`: `true` draws the node and its subtree only while the Lock Screen presentation fills the screen,
-  in StandBy on an iPhone that charges on its side (iOS 17), `false` only while it does not. The island's parts and
-  the small family are never full screen. Android leaves out a node of `true`, draws one of `false`, and names
-  nothing. The widget draws it from activitykit 0.9.0; one built with an earlier activitykit draws the node always.
+  in StandBy on an iPhone that charges on its side (iOS 18), `false` only while it does not. On iOS 17 the widget
+  reads no full screen, so it draws the presentation as outside StandBy. The island's parts and the small family are
+  never full screen. Android leaves out a node of `true`, draws one of `false`, and names nothing. The widget draws it
+  from activitykit 0.9.0, and on iOS 17 only from 1.0.4: 0.9.0 to 1.0.3 crashed there. One built with an activitykit
+  before 0.9.0 draws the node always.
 - `accessibility`: `label`, `value` or `hint`, each text of 1 to 200 code points or a binding of any type, or
   `hidden: true` for decoration.
 - `transition`: `opacity`, `slide`, `moveTop`, `moveBottom`, `moveLeading`, `moveTrailing`, `pushTop`,

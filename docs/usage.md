@@ -93,7 +93,9 @@ Run it again:
   alone, and it runs the init itself;
 - after a plugin update: it rewrites `live-activity.yml` for activitykit's folder of the new
   version, whose path changes with each activitykit revision, and names a widget file that
-  differs from the new template;
+  differs from the new template. Without it the app goes on building the widget of the old
+  activitykit, whose folder Cargo keeps, and nothing fails: plugin 1.2.1 fixes the widget on iOS 17
+  only for an app that ran setup after the update;
 - after a change of the app's version, so that the extension's version matches the app's, which
   the App Store requires.
 
@@ -614,8 +616,9 @@ the app instead. Android projects the layout onto a notification and places noth
 ### StandBy
 
 From iOS 17 an iPhone that charges on its side shows the Lock Screen card scaled up, in StandBy, with room for
-more. `ifFullscreen` on any node chooses where it shows: `true` only there, `false` only on the Lock Screen and
-the island. Beside `if`, `unless` and `ifStale` the node is drawn while all of them hold.
+more. From iOS 18 `ifFullscreen` on any node chooses where it shows: `true` only there, `false` only on the Lock
+Screen and the island. On iOS 17 the card in StandBy is drawn as on the Lock Screen, without the nodes of `true`.
+Beside `if`, `unless` and `ifStale` the node is drawn while all of them hold.
 
 ```ts
 vstack([
@@ -627,8 +630,10 @@ vstack([
 
 The island's parts and the `small` region are never full screen, and neither is an Android notification: Android
 leaves out a node of `true`, draws one of `false`, and names nothing in `degradedFeatures`. The widget extension
-draws the member from activitykit 0.9.0, which plugin 0.15 builds on: run `setup` again after the update, so that
-the extension takes it. A widget built with an earlier activitykit draws such a node always.
+draws the member from activitykit 0.9.0, which plugin 0.15 builds on, and on iOS 17 only from activitykit 1.0.4
+(plugin 1.2.1): from 0.9.0 to 1.0.3 the extension crashed on iOS 17 and drew no activity there. Run `setup` again
+after the update, so that the extension takes it. A widget built with an activitykit before 0.9.0 draws such a node
+always.
 
 ### Buttons
 

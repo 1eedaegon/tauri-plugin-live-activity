@@ -611,11 +611,11 @@ type NodeFields = {
   readonly ifStale?: boolean;
   /**
    * `true`: the node and its subtree are drawn only while the Lock Screen presentation fills the screen, in StandBy
-   * on an iPhone that charges on its side (iOS 17); `false`: only while it does not. Beside the other conditions the
-   * node is drawn while all hold. The island's parts and the small family are never full screen, and neither is an
-   * Android notification: Android leaves out a node of `true` and draws one of `false`, and names nothing. The widget
-   * extension needs activitykit 0.9.0, which `setup` points it at: one built with an earlier activitykit draws such a
-   * node always.
+   * on an iPhone that charges on its side (iOS 18; on iOS 17 the card there is drawn as on the Lock Screen); `false`:
+   * only while it does not. Beside the other conditions the node is drawn while all hold. The island's parts and the
+   * small family are never full screen, and neither is an Android notification: Android leaves out a node of `true`
+   * and draws one of `false`, and names nothing. The widget extension needs activitykit 0.9.0, and 1.0.4 on iOS 17,
+   * which `setup` points it at: one built with an activitykit before 0.9.0 draws such a node always.
    */
   readonly ifFullscreen?: boolean;
   /** What assistive technologies read of the node. */

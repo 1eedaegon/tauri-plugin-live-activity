@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.2.1
+
+Built on liveactivity 1.1.2, from 1.1.0, with activitykit 1.0.5, from 1.0.1; liveupdate stays 0.12.3.
+
+- **Apps launch on iOS 16 and 17 again** (iOS): from plugin 0.7.0 to 1.2.0, on activitykit 0.5.0 to 1.0.4, an app
+  built with Xcode 26 (Swift 6.2) for iOS 16.1 or later did not launch on iOS 16 and 17: dyld stopped it before its
+  first line, with `Symbol not found: … ActivityStyle.standard`. The bridge named `ActivityStyle`, which the iOS 26 SDK
+  dates from iOS 16.1 but which iOS 18 brought; activitykit 1.0.5 imports ActivityKit weakly. Seen with Xcode 26.3:
+  the demo died in dyld on the iOS 17.2 simulator, and with 1.2.1 it launches on 17.2 and 16.2. An app built with an
+  older Xcode was not affected.
+- **The widget extension draws on iOS 17 again** (iOS): from plugin 0.15.0 to 1.2.0, on activitykit 0.9.0 to 1.0.3,
+  the extension crashed on iOS 17 and drew no activity there. It read StandBy's full-screen flag, which iOS 17's
+  WidgetKit lacks; activitykit 1.0.4 reads it from iOS 18 only.
+- **What an existing app does:** `cargo update -p tauri-plugin-live-activity`, then `npx tauri-plugin-live-activity
+  setup` again, then build the iOS app again. The update and the build fix the launch: the bridge is in the Rust
+  library. Setup fixes the widget.
+- **`cargo update` alone does not fix the widget, and nothing stops that build.** The extension is built from
+  activitykit's Swift package in Cargo's folder, which `setup` names in `src-tauri/gen/apple/live-activity.yml`.
+  Without setup the file still names the old activitykit's folder, which Cargo keeps: the app builds and ships with
+  the new Rust side and the old widget, which still crashes on iOS 17. Check that `live-activity.yml` names
+  `activitykit-1.0.5`.
+- liveactivity is asked for as `~1.1.2`, its 1.1 patches only: liveactivity 1.2 is taken in a later release, once it
+  has been checked through this plugin on Android and iOS. Plugin 1.0.0 to 1.2.0 ask for `1.0` or `1.1` and so take
+  liveactivity 1.2 at a `cargo update`.
+- `ifFullscreen` is drawn as StandBy's from iOS 18, not iOS 17 as the documents said. On iOS 17 the card in StandBy
+  is drawn as on the Lock Screen: a node of `true` is left out and one of `false` drawn.
+- No API changes.
+
 ## 1.2.0
 
 Built on liveactivity 1.1.0, activitykit 1.0.1 and liveupdate 0.12.3, as 1.1.0.

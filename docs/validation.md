@@ -1,3 +1,28 @@
+# 1.2.1 validation
+
+1.2.1 moves the plugin to liveactivity 1.1.2 (from 1.1.0) and activitykit 1.0.5 (from 1.0.1): an app built with Xcode
+26 launches on iOS 16 and 17 again, and the widget extension draws on iOS 17 again. The documents date `ifFullscreen`
+in StandBy from iOS 18. Nothing of the plugin's own code changed.
+
+Checked before the pull request, with Xcode 26.3 and the demo built for iOS 16.1 (`tests/ios/run.sh`, `MODE=build`):
+
+- **iOS 17.2 simulator** (iPhone 15 Pro): with activitykit 1.0.4 the demo died in dyld at launch, `Symbol not found:
+  … ActivityStyle.standard`, and both UI tests failed with "no page". With 1.0.5 it launches; `DemoTests/test1`
+  passed, the layout card drawn on the Lock Screen; in `DemoTests/test2` the card's button reached Rust (the card's
+  count) and the page (its line of the tap), and the test failed after that, at "Developer tools", which it did not find
+  as a button on iOS 17's WebView.
+- **iOS 16.2 simulator** (iPhone 14 Pro): the UI tests need iOS 17, so the demo was installed and launched by hand: it
+  launches and draws its page, with no crash report. No activity was started there.
+- `cargo test`, `cargo clippy -D warnings` with `android-push`, `npm test`, `npm run typecheck`, spec coverage.
+
+On this Mac the runs needed two things of their own: `DEVICE_TYPE="iPhone 15 Pro"`, since the default iPhone 17 Pro has
+no iOS 17 runtime, and an `xcodebuild` in front of Xcode's that turned Tauri CLI 2.12.4's destination `name=Any iOS
+Simulator Device`, which this Xcode does not match, into `generic/platform=iOS Simulator`.
+
+Not proven: iOS 17.0 and 17.4 to 17.7, devices, StandBy itself, an activity on iOS 16.
+
+The record of 1.2.0 follows.
+
 # 1.2.0 validation
 
 1.2.0 has setup run the app's `tauri ios init --ci` on a Mac when `src-tauri/gen/apple` is not there, and add the
