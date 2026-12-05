@@ -209,6 +209,64 @@ const SCHEDULED_AHEAD_MS = 600_000;
  * Android through liveupdate's alarm) it is pending until then: it holds its key, takes no update, is listed and can
  * be ended. An older iOS starts an activity only when it is asked to, and refuses.
  */
+/** A layout that a replace changes: a status above a bar, then a line of its own. */
+function replaceRequest(runId: string): PublicAPI.LayoutStartInput {
+  return {
+    activityKey: `integration-replace:${runId}`, schemaVersion: 2, fallback: 'notification',
+    layout: { lockScreen: { type: 'vstack', children: [{ type: 'text', bind: 'status' }, { type: 'progress', bind: 'done' }] } },
+    snapshot: { revision: 0, values: { status: 'On the way', done: 0.5 } },
+  };
+}
+
+/**
+ * Another layout for a running activity: an update before it (where liveactivity 1.2.0 ran out of stack in an Android
+ * debug build), an update that brings a layout, the replace and the same replace again, an update of the new values
+ * and one of the start's keys. On Android the replace changes the notification's style, a bar before and a line after,
+ * which a device without `styleChange` refuses.
+ */
+async function checkReplace(api: API, runId: string, capabilities: PublicAPI.Capabilities, check: Check,
+  live: (id?: string) => void): Promise<void> {
+  const started = await api.startLayout(replaceRequest(runId));
+  live(started.id);
+  const { id } = started;
+  const moved = await api.updateLayout({ id, snapshot: { revision: 1, values: { status: 'Around the corner', done: 0.8 } } });
+  await check('a layout updates before another layout replaces it', async () => {
+    ensure(moved.snapshot.revision === 1 && moved.snapshot.values.status === 'Around the corner', 'The update did not take');
+  });
+  const replace: PublicAPI.LayoutReplaceInput = {
+    id, layout: { lockScreen: { type: 'text', bind: 'arrived' } }, snapshot: { revision: 2, values: { arrived: 'At the door' } },
+  };
+  // The update takes values alone: a layout there is refused, whatever the platform.
+  await check('an update that brings a layout is refused', () => rejectsCode(
+    api.updateLayout(replace as unknown as PublicAPI.LayoutUpdateInput), 'INVALID_INPUT',
+  ));
+  if (capabilities.platform === 'android' && capabilities.androidPresentation?.styleChange !== true) {
+    await check('a replace that changes the notification style is refused where the device changes none', () => rejectsCode(
+      api.replaceLayout(replace), 'UNSUPPORTED_FEATURE',
+    ));
+  } else {
+    const replaced = await api.replaceLayout(replace);
+    await check('a replace brings another layout with its values', async () => {
+      ensure(replaced.id === id && replaced.snapshot.revision === 2 && replaced.snapshot.values.arrived === 'At the door',
+        'The replace did not report its values');
+    });
+    await check('the same replace again answers the record', async () => {
+      const again = await api.replaceLayout(replace);
+      ensure(again.snapshot.revision === 2, 'The repeated replace did not answer the record');
+    });
+    const thanked = await api.updateLayout({ id, snapshot: { revision: 3, values: { arrived: 'Thank you' } } });
+    await check('an update after the replace sends values of the new layout', async () => {
+      ensure(thanked.snapshot.revision === 3 && thanked.snapshot.values.arrived === 'Thank you', 'The update did not take');
+    });
+    await check('an update with the values of the start is refused after the replace', () => rejectsCode(
+      api.updateLayout({ id, snapshot: { revision: 4, values: { status: 'Late', done: 1 } } }), 'INVALID_INPUT',
+    ));
+  }
+  const ended = await api.endLayout({ id, policy: { kind: 'immediate' } });
+  live(undefined);
+  await check('the replaced layout ends', async () => { ensureEnded(ended, 'The end of the replaced layout'); });
+}
+
 async function checkScheduled(api: API, runId: string, check: Check, live: (id?: string) => void): Promise<void> {
   const at = Date.now() + SCHEDULED_AHEAD_MS;
   const request: PublicAPI.LayoutStartInput = {
@@ -316,6 +374,7 @@ export async function runLifecycleChecks(api: API, runId: string): Promise<SelfT
     await checkInteraction(api, runId, capabilities.platform, check, id => { liveLayout = id; });
     await checkSmall(api, runId, capabilities.platform, check, id => { liveLayout = id; });
     await checkScheduled(api, runId, check, id => { liveLayout = id; });
+    await checkReplace(api, runId, capabilities, check, id => { liveLayout = id; });
     report = { ...report, status: 'passed' };
   } catch (error) {
     report = { ...report, error: describeError(error) };

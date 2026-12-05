@@ -1,7 +1,7 @@
 use crate::{
     ActionEvent, ActivityRecord, Capabilities, EndInput, LayoutActivityRecord, LayoutEndInput,
-    LayoutStartInput, LayoutUpdateInput, OpenedEvent, PermissionKind, Permissions, PushTokens,
-    Result, StartInput, UpdateInput,
+    LayoutReplaceInput, LayoutStartInput, LayoutUpdateInput, OpenedEvent, PermissionKind,
+    Permissions, PushTokens, Result, StartInput, UpdateInput,
     actions::{self, Actions},
     events::{self, ACTION_EVENT},
     exact_alarms::ExactAlarms,
@@ -85,6 +85,10 @@ impl<R: Runtime> LiveActivity<R> {
     }
     pub fn update_layout(&self, input: LayoutUpdateInput) -> Result<LayoutActivityRecord> {
         wait(self.live.update_layout(input))
+    }
+    /// Replaces the layout of a layout activity that runs, with its values: `update_layout` takes values alone.
+    pub fn replace_layout(&self, input: LayoutReplaceInput) -> Result<LayoutActivityRecord> {
+        wait(self.live.replace_layout(input))
     }
     pub fn end_layout(&self, input: LayoutEndInput) -> Result<LayoutActivityRecord> {
         wait(self.live.end_layout(input))

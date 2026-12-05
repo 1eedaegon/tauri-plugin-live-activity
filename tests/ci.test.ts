@@ -32,7 +32,7 @@ test('liveactivity is one line of Cargo.toml and its test kit one more at the sa
   assert.doesNotMatch(read('build.rs'), /ios_path/);
   assert.doesNotMatch(manifest, /"\/ios\/|"\/templates\//);
   for (const gone of ['ios', 'templates']) assert.equal(existsSync(new URL(`../${gone}`, import.meta.url)), false, gone);
-  assert.match(read('Cargo.lock'), /name = "activitykit"\nversion = "1\.0\.\d+"\nsource = "registry\+https:\/\/github\.com\/rust-lang\/crates\.io-index"/);
+  assert.match(read('Cargo.lock'), /name = "activitykit"\nversion = "1\.1\.\d+"\nsource = "registry\+https:\/\/github\.com\/rust-lang\/crates\.io-index"/);
 });
 
 // TP-RUST-7

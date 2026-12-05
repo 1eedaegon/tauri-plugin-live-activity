@@ -1,8 +1,8 @@
 use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command, sync::OnceLock};
 use tauri_plugin_live_activity::{
-    Error, LayoutEndInput, LayoutStartInput, LayoutUpdateInput, LiveActivityExt, Validate,
-    validate_request, weight,
+    Error, LayoutEndInput, LayoutReplaceInput, LayoutStartInput, LayoutUpdateInput,
+    LiveActivityExt, Validate, validate_request, weight,
 };
 
 /// The layout fixtures of the activitykit version in Cargo.lock, from that crate's own folder: the plugin keeps no
@@ -131,6 +131,13 @@ fn layout_fixtures_keep_their_verdict_and_weight_through_the_typed_models() {
         let encoded = match case["command"].as_str().unwrap() {
             "start_layout" => {
                 let typed: LayoutStartInput = serde_json::from_value(input).unwrap();
+                assert_eq!(typed.validate(), Ok(()), "{name}");
+                serde_json::to_value(&typed).unwrap()
+            }
+            // activitykit's contract replaces a layout with an update that brings one; liveactivity's command for it is
+            // `replace_layout`, so `update_layout` still refuses a layout.
+            "update_layout" if input.get("layout").is_some() => {
+                let typed: LayoutReplaceInput = serde_json::from_value(input).unwrap();
                 assert_eq!(typed.validate(), Ok(()), "{name}");
                 serde_json::to_value(&typed).unwrap()
             }

@@ -283,6 +283,32 @@ Denies the push_tokens command without any pre-configured scope.
 <tr>
 <td>
 
+`live-activity:allow-replace-layout`
+
+</td>
+<td>
+
+Enables the replace_layout command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`live-activity:deny-replace-layout`
+
+</td>
+<td>
+
+Denies the replace_layout command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `live-activity:allow-request-permissions`
 
 </td>

@@ -417,6 +417,134 @@
     "after": "on iOS, call 29: startLayout"
   },
   {
+    "name": "on iOS, call 34: startLayout",
+    "command": "start_layout",
+    "input": {
+      "activityKey": "integration-replace:test",
+      "schemaVersion": 2,
+      "fallback": "notification",
+      "layout": {
+        "lockScreen": {
+          "type": "vstack",
+          "children": [
+            {
+              "type": "text",
+              "bind": "status"
+            },
+            {
+              "type": "progress",
+              "bind": "done"
+            }
+          ]
+        }
+      },
+      "snapshot": {
+        "revision": 0,
+        "values": {
+          "status": "On the way",
+          "done": 0.5
+        }
+      }
+    }
+  },
+  {
+    "name": "on iOS, call 35: updateLayout",
+    "command": "update_layout",
+    "input": {
+      "id": "layout-replace",
+      "snapshot": {
+        "revision": 1,
+        "values": {
+          "status": "Around the corner",
+          "done": 0.8
+        }
+      }
+    },
+    "after": "on iOS, call 34: startLayout"
+  },
+  {
+    "name": "on iOS, call 36: updateLayout",
+    "command": "update_layout",
+    "input": {
+      "id": "layout-replace",
+      "layout": {
+        "lockScreen": {
+          "type": "text",
+          "bind": "arrived"
+        }
+      },
+      "snapshot": {
+        "revision": 2,
+        "values": {
+          "arrived": "At the door"
+        }
+      }
+    },
+    "after": "on iOS, call 34: startLayout",
+    "code": "INVALID_INPUT"
+  },
+  {
+    "name": "on iOS, call 37: replaceLayout",
+    "command": "replace_layout",
+    "input": {
+      "id": "layout-replace",
+      "layout": {
+        "lockScreen": {
+          "type": "text",
+          "bind": "arrived"
+        }
+      },
+      "snapshot": {
+        "revision": 2,
+        "values": {
+          "arrived": "At the door"
+        }
+      }
+    },
+    "after": "on iOS, call 34: startLayout"
+  },
+  {
+    "name": "on iOS, call 39: updateLayout",
+    "command": "update_layout",
+    "input": {
+      "id": "layout-replace",
+      "snapshot": {
+        "revision": 3,
+        "values": {
+          "arrived": "Thank you"
+        }
+      }
+    },
+    "after": "on iOS, call 34: startLayout"
+  },
+  {
+    "name": "on iOS, call 40: updateLayout",
+    "command": "update_layout",
+    "input": {
+      "id": "layout-replace",
+      "snapshot": {
+        "revision": 4,
+        "values": {
+          "status": "Late",
+          "done": 1
+        }
+      }
+    },
+    "after": "on iOS, call 34: startLayout",
+    "code": "INVALID_INPUT"
+  },
+  {
+    "name": "on iOS, call 41: endLayout",
+    "command": "end_layout",
+    "input": {
+      "id": "layout-replace",
+      "policy": {
+        "kind": "immediate"
+      }
+    },
+    "after": "on iOS, call 34: startLayout"
+  },
+  {
     "name": "on Android, call 19: endLayout",
     "command": "end_layout",
     "input": {

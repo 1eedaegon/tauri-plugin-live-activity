@@ -98,6 +98,16 @@ pub(crate) async fn update_layout<R: Runtime>(
 }
 
 #[tauri::command]
+pub(crate) async fn replace_layout<R: Runtime>(
+    app: AppHandle<R>,
+    input: Value,
+) -> Result<LayoutActivityRecord> {
+    live(&app)
+        .replace_layout(parse_request("replace_layout", input)?)
+        .await
+}
+
+#[tauri::command]
 pub(crate) async fn end_layout<R: Runtime>(
     app: AppHandle<R>,
     input: Value,

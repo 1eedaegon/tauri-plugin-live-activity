@@ -138,6 +138,7 @@ impl Builder {
                 commands::list,
                 commands::start_layout,
                 commands::update_layout,
+                commands::replace_layout,
                 commands::end_layout,
                 commands::list_layout,
                 commands::write_image,

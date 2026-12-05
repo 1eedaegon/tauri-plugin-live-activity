@@ -6,8 +6,9 @@ use crate::{BackendLayer, Builder, Event, LiveActivityExt};
 use liveactivity::testkit::{MemoryBackend, conformance};
 use liveactivity::{
     ActivityRecord, BackendContext, BackendFuture, Capabilities, EndInput, Error,
-    LayoutActivityRecord, LayoutEndInput, LayoutStartInput, LayoutUpdateInput, LiveActivityBackend,
-    PermissionKind, Permissions, PushTokens, Result, StartInput, UpdateInput, block_on,
+    LayoutActivityRecord, LayoutEndInput, LayoutReplaceInput, LayoutStartInput, LayoutUpdateInput,
+    LiveActivityBackend, PermissionKind, Permissions, PushTokens, Result, StartInput, UpdateInput,
+    block_on,
 };
 use serde_json::{Value, json};
 use std::fmt::Debug;
@@ -82,6 +83,9 @@ impl LiveActivityBackend for Recorder {
     fn update_layout(&self, input: LayoutUpdateInput) -> BackendFuture<'_, LayoutActivityRecord> {
         self.note("update_layout", input)
     }
+    fn replace_layout(&self, input: LayoutReplaceInput) -> BackendFuture<'_, LayoutActivityRecord> {
+        self.note("replace_layout", input)
+    }
     fn end_layout(&self, input: LayoutEndInput) -> BackendFuture<'_, LayoutActivityRecord> {
         self.note("end_layout", input)
     }
@@ -117,6 +121,8 @@ fn every_call(layered: &dyn LiveActivityBackend) {
     let _ = block_on(layered.update_layout(input(
         json!({"id":"update-2","snapshot":{"revision":1,"values":{"title":"Done"}}}),
     )));
+    let _ = block_on(layered.replace_layout(input(json!({"id":"replace-2",
+        "layout":start_layout()["layout"],"snapshot":{"revision":2,"values":{"title":"Other"}}}))));
     let _ =
         block_on(layered.end_layout(input(json!({"id":"end-2","policy":{"kind":"immediate"}}))));
     let _ = block_on(layered.list_layout());
@@ -132,7 +138,7 @@ type Over = (
     Box<dyn Fn(Arc<Recorder>) -> Arc<dyn LiveActivityBackend>>,
 );
 
-// TP-RUST-7, TP-ANDROID-25
+// TP-RUST-7, TP-RUST-8, TP-ANDROID-25
 #[test]
 fn a_layer_that_overrides_nothing_passes_every_call_to_the_backend_under_it() {
     // The layer itself, and the layer behind an `Arc`, whose methods forward to it.
@@ -169,6 +175,7 @@ fn a_layer_that_overrides_nothing_passes_every_call_to_the_backend_under_it() {
                 "request_permissions",
                 "start_layout",
                 "update_layout",
+                "replace_layout",
                 "end_layout",
                 "list_layout",
                 "write_image",
@@ -186,6 +193,7 @@ fn a_layer_that_overrides_nothing_passes_every_call_to_the_backend_under_it() {
             ("request_permissions", "Notifications"),
             ("start_layout", "job:2"),
             ("update_layout", "update-2"),
+            ("replace_layout", "replace-2"),
             ("end_layout", "end-2"),
             ("write_image", "(\"paw.png\", [7])"),
         ] {
@@ -233,6 +241,42 @@ fn a_backend_of_the_app_takes_the_commands_in_place_of_the_platform_one() {
             .iter()
             .any(|(call, _)| *call == "start_layout")
     );
+}
+
+// TP-RUST-8
+#[test]
+fn replace_layout_is_a_command_of_its_own_that_reaches_the_backend_through_a_layer() {
+    // A layer that overrides nothing stands between the commands and the backend, which notes what reaches it.
+    let recorder = Arc::new(Recorder::default());
+    let webview = webview_of(
+        Builder::new()
+            .layer(Nothing)
+            .backend(recorder.clone())
+            .build(),
+        &["update_layout", "replace_layout"],
+    );
+    let arrived = json!({"lockScreen": {"type": "text", "bind": "arrived"}});
+    let snapshot = json!({"revision": 1, "values": {"arrived": "At the door"}});
+    // An update takes values alone, and a replace wants its layout: both are refused before the backend.
+    let update = json!({"input": {"id": "job-2", "layout": arrived, "snapshot": snapshot}});
+    assert_eq!(
+        invoke(&webview, "update_layout", update).unwrap_err()["code"],
+        "INVALID_INPUT"
+    );
+    let bare = json!({"input": {"id": "job-2", "snapshot": snapshot}});
+    assert_eq!(
+        invoke(&webview, "replace_layout", bare).unwrap_err()["code"],
+        "INVALID_INPUT"
+    );
+    // A replace with its layout and the values of that layout reaches the backend, whose answer comes back.
+    let replace = json!({"input": {"id": "job-2", "layout": arrived, "snapshot": snapshot,
+        "styles": {"title": {"font": "headline"}}}});
+    let answered = invoke(&webview, "replace_layout", replace).unwrap_err();
+    assert_eq!(answered["message"], "only noted");
+    let calls = recorder.calls.lock().unwrap();
+    let names: Vec<&str> = calls.iter().map(|(call, _)| *call).collect();
+    assert_eq!(names, ["attach", "replace_layout"]);
+    assert!(calls[1].1.contains("job-2") && calls[1].1.contains("At the door"));
 }
 
 // TP-RUST-7

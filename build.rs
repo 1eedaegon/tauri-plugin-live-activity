@@ -10,6 +10,7 @@ const COMMANDS: &[&str] = &[
     "list",
     "start_layout",
     "update_layout",
+    "replace_layout",
     "end_layout",
     "list_layout",
     "write_image",

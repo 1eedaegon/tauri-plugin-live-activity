@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.3.0
+
+Built on liveactivity 1.2.1, from 1.1.2, with activitykit 1.1.0, from 1.0.5; liveupdate stays 0.12.3.
+
+- **`replaceLayout`** (`replace_layout`, `app.live_activity().replace_layout`): another layout for a running layout
+  activity, with its styles and the values of that layout, at the next revision; later updates send values of the new
+  layout. `updateLayout` still takes values alone and refuses a layout. The permission is `allow-replace-layout`, which
+  `setup` grants; an app that set up an earlier version runs `setup` again or adds it
+  ([Another layout while it runs](docs/usage.md#another-layout-while-it-runs), TP-JS-8, TP-RUST-8).
+- `BackendLayer` has `replace_layout`, which passes the replace on: a layer of an app's own reaches the backend
+  under it unless it overrides the method. A backend of an app's own answers `UNSUPPORTED_FEATURE` until it implements
+  `LiveActivityBackend::replace_layout`.
+- **iOS:** the layout travels with the content, so the widget extension has to be built from activitykit 1.1.0: run
+  `setup` again after the update and build the app again; a widget built before goes on drawing the start's layout
+  with the new values, with no error. After a replace a push that brings content brings the layout too. The content
+  of an update or an end is now checked alone against 3900 bytes (`PAYLOAD_TOO_LARGE`), also without a replace.
+- **Android:** a replace whose layout takes another notification style needs `androidPresentation.styleChange`, else
+  `UNSUPPORTED_FEATURE`. liveactivity 1.2.1 reads its store on a thread of its own, where 1.2.0 ran out of stack in
+  a debug build at a layout update.
+- `useLiveActivity` is unchanged: it keeps the layout it started with.
+
 ## 1.2.1
 
 Built on liveactivity 1.1.2, from 1.1.0, with activitykit 1.0.5, from 1.0.1; liveupdate stays 0.12.3.

@@ -13,8 +13,8 @@ use crate::{
 };
 use liveactivity::{
     ActivityRecord, BackendContext, BackendFuture, Capabilities, EndInput, LayoutActivityRecord,
-    LayoutEndInput, LayoutStartInput, LayoutUpdateInput, LiveActivityBackend, PushTokens,
-    StartInput, UpdateInput, liveupdate,
+    LayoutEndInput, LayoutReplaceInput, LayoutStartInput, LayoutUpdateInput, LiveActivityBackend,
+    PushTokens, StartInput, UpdateInput, liveupdate,
 };
 use serde::{Serialize, de::DeserializeOwned};
 use std::sync::{Arc, mpsc};
@@ -162,6 +162,10 @@ impl<R: Runtime> LiveActivityBackend for Android<R> {
 
     fn update_layout(&self, input: LayoutUpdateInput) -> BackendFuture<'_, LayoutActivityRecord> {
         Box::pin(async move { self.called(self.engine.update_layout(input).await) })
+    }
+
+    fn replace_layout(&self, input: LayoutReplaceInput) -> BackendFuture<'_, LayoutActivityRecord> {
+        Box::pin(async move { self.called(self.engine.replace_layout(input).await) })
     }
 
     fn end_layout(&self, input: LayoutEndInput) -> BackendFuture<'_, LayoutActivityRecord> {

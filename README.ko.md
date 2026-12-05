@@ -341,6 +341,11 @@ Android에서는 폰의 ongoing 알림이 페어링된 워치로 전달되지 �
 노드에는 `frame: { maxWidth: 'infinity', alignment: 'leading' }`인 스타일을 줍니다.
 [더 보기](https://github.com/1eedaegon/tauri-plugin-live-activity/blob/main/docs/usage.md#placement-on-the-lock-screen)
 
+`replaceLayout`은 실행 중인 활동에 다른 레이아웃을 그 레이아웃의 값과 함께 줍니다. 배달이 도착했을 때의 카드가
+그 예이고, 그 뒤의 업데이트는 새 레이아웃의 값을 보냅니다. iOS에서는 `setup`을 다시 실행한 뒤 위젯 확장을 다시
+빌드해야 하고, Android에서 알림 스타일이 바뀌는 교체에는 `androidPresentation.styleChange`가 필요합니다.
+[더 보기](https://github.com/1eedaegon/tauri-plugin-live-activity/blob/main/docs/usage.md#another-layout-while-it-runs)
+
 ## 푸시
 
 iOS에서는 서버가 APNs로 액티비티를 갱신하고 끝내고 시작합니다. `push: 'token'`(iOS 18에서는 `{ channel }`도)으로

@@ -42,7 +42,7 @@ in the app's build.
 
 - **Permissions.** It adds `live-activity:default` and the `allow-` permissions of
   `request_permissions`, `open_exact_alarm_settings`, `open_promotion_settings`, `start`, `update`, `end`,
-  `start_layout`, `update_layout`, `end_layout` and `write_image` to `src-tauri/capabilities/default.json`, or to
+  `start_layout`, `update_layout`, `replace_layout`, `end_layout` and `write_image` to `src-tauri/capabilities/default.json`, or to
   the only capability file there.
   `onAction` also needs `core:event:default`, which `core:default` in a new app includes.
 - **Android.** The plugin needs Android 8 (API 26); a new Tauri app starts at 24. It sets
@@ -141,7 +141,7 @@ These steps do what `setup` does. Run them from the app's folder.
 Grant the permissions:
 
 ```sh
-for p in default allow-request-permissions allow-open-exact-alarm-settings allow-open-promotion-settings allow-start allow-update allow-end allow-start-layout allow-update-layout allow-end-layout allow-write-image; do npx tauri permission add live-activity:$p; done
+for p in default allow-request-permissions allow-open-exact-alarm-settings allow-open-promotion-settings allow-start allow-update allow-end allow-start-layout allow-update-layout allow-replace-layout allow-end-layout allow-write-image; do npx tauri permission add live-activity:$p; done
 ```
 
 Raise the Android minimum: set `bundle.android.minSdkVersion` to `26` in
@@ -1146,6 +1146,41 @@ bar of a progress and without the notification's actions: a button, a switch or 
 An activity that needs its bar or its actions on a Galaxy leaves the option off.
 
 What was found about the Now Bar on One UI 9 is in [Android setup](android-integration.md#samsung-now-bar).
+
+## Another layout while it runs
+
+An update sends values of the layout the activity has. `replaceLayout` brings another layout, with its styles and
+the values of that layout, at the next revision: a delivery that has arrived can show a card of its own, with a
+button the moving card did not have.
+
+```ts
+const arrived = vstack([text('At the door'), button('rate', bound('ask'))]);
+record = await replaceLayout({
+  id: record.id,
+  layout: { lockScreen: arrived },
+  snapshot: { revision: record.snapshot.revision + 1, values: { ask: 'Rate the delivery' } },
+});
+// After it an update sends values of the new layout.
+record = await updateLayout({ id: record.id, snapshot: { revision: record.snapshot.revision + 1, values: { ask: 'Thank you' } } });
+```
+
+- The activity keeps its key, its id and its fallback. `styles` replaces the activity's styles: leave it out and the
+  new layout has none. A later update keeps the keys and types of the replace's values; one of the start's keys that
+  the new layout lacks is `INVALID_INPUT`. `updateLayout` with a layout is `INVALID_INPUT` too: say which you mean.
+- The revision rule is an update's: a higher revision replaces, the same replace again answers the record, and the
+  same revision with anything else is `CONFLICT`.
+- **iOS.** The layout travels with the content, so the widget extension has to be built from activitykit 1.1.0 or
+  later: run `setup` again after the update and build the app again. A widget built before it goes on drawing the
+  start's layout with the new values, with no error. After a replace every push that brings content has to bring
+  the layout too (liveactivity's `Message::replace`, or an end with `.layout`): a push of values alone is drawn on the
+  start's layout. The content of an update or an end is checked alone against 3900 bytes (`PAYLOAD_TOO_LARGE`).
+- **Android.** The notification is drawn again from the new layout. A layout that takes another notification style
+  (a bar before, text after) needs a device whose capabilities say `androidPresentation.styleChange`; elsewhere the
+  replace is `UNSUPPORTED_FEATURE` and the activity stays as it was. A replace by push is reported as a pushed update.
+- `useLiveActivity` keeps the layout it started with and sends changed values as updates; change `activityKey` for
+  another activity, or call `replaceLayout` where the layout changes on purpose. In Rust it is
+  `app.live_activity().replace_layout(LayoutReplaceInput::new(id, layout, snapshot))`, and a layer over the backend
+  passes it on unless it overrides `replace_layout`.
 
 ## Revisions, timestamps and ends
 
