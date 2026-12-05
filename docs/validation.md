@@ -16,9 +16,12 @@ Checked before the release:
 - **iOS simulator** (iOS 26.2, hosted runner): the simulator suites passed, `DemoTests/test4`, which runs the
   self-test, among them. `test10` passed on its retry, as it has before.
 
-Not proven: what the Lock Screen draws after a replace (the self-test checks the records, and liveactivity's session
-saw an iOS 18.5 simulator once still show the start's card 20 seconds after a replace), a replace on a device, a push
-that replaces, and `useLiveActivity`, which does not replace.
+Not proven: what the Lock Screen draws after a replace, which the self-test does not look at; a replace on a device; a
+push that replaces; `useLiveActivity`, which does not replace. Seen by liveactivity's session with another application
+on hosted iOS 18.5 simulators (Xcode 16.4), 12 replaces timed: 10 drawn within 2 s, one at 38 s, one not yet at 15 s
+when that run stopped waiting; updates of values took about 1.5 s each. One widget process lived through each run, and
+local iOS 18.0 and 26.3 simulators drew 10 replaces of 10 as fast as an update. The cause of the late ones is not known;
+a fresh simulator was seen to be as slow at a first start.
 
 The record of 1.2.1 follows.
 
