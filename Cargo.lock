@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "activitykit"
-version = "1.0.1"
+version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a4f56e41a848d3dbd3f29504e85333573b653c44bb4823d7020928661f6cbc2a"
+checksum = "699261612b9e34138e8df9285172566b3f1dc96fc492ed4a1974f505797c3430"
 dependencies = [
  "async-channel",
  "serde",
@@ -1726,9 +1726,9 @@ checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
 
 [[package]]
 name = "liveactivity"
-version = "1.1.0"
+version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e5e8fc93d581b0a98606b615b5af0c43bcf474aa57759056ef1bcc6479be956"
+checksum = "03822c3169f063eabad88e0d3315283208bf0cf2d7687506660a3d637c8f5a8e"
 dependencies = [
  "activitykit",
  "jni 0.22.4",
@@ -3213,7 +3213,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-live-activity"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "liveactivity",
  "serde",
