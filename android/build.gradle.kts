@@ -53,7 +53,7 @@ dependencies {
     testImplementation("org.json:json:20260814")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
-    androidTestImplementation("com.fasterxml.jackson.core:jackson-databind:2.15.3")
+    androidTestImplementation("com.fasterxml.jackson.core:jackson-databind:2.18.11")
 }
 
 
