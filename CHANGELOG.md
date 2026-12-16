@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.1
+
+Built on liveactivity 1.2.2, from 1.2.1, with activitykit 1.1.0 and liveupdate 0.12.3.
+
+- **Security:** the plugin asks for serde_json 1.0.157, past RUSTSEC-2026-0649, -0650 and -0659, for the JSON it reads;
+  liveactivity 1.2.2 asks for the same. The lockfiles also take url 2.5.9 (RUSTSEC-2026-0592), cookie 0.18.3
+  (RUSTSEC-2026-0594) and serde 1.0.230 in place of the yanked 1.0.229, and the Android device tests' jackson-databind
+  goes to 2.18.11.
+- Left, with the reason: glib 0.18 and proc-macro-error under Tauri's GTK side (glib 0.20 is Tauri's to take), chrono
+  in the lockfile only, built for no target, and kotlin-gradle-plugin 2.2.10 in the demo's and the tests' build, fixed
+  only in a beta.
+- **The demo receives FCM pushes** when it has a Firebase project: a messaging service that hands each data message to
+  liveupdate, Firebase's Gradle plugin only with `google-services.json`. FCM data messages started, updated and ended a
+  layout activity on an Android 16 emulator, also with the app's process gone
+  ([Pushes from the app's server](docs/android-integration.md#pushes-from-the-apps-server)).
+- No API changes.
+
 ## 1.3.0
 
 Built on liveactivity 1.2.1, from 1.1.2, with activitykit 1.1.0, from 1.0.5; liveupdate stays 0.12.3.

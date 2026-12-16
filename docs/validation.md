@@ -1,3 +1,21 @@
+# 1.3.1 validation
+
+1.3.1 takes liveactivity 1.2.2 and asks for serde_json 1.0.157; the lockfiles move past their advisories (PR #89). The
+demo gained FCM (PR #90). Nothing of the plugin's own code changed.
+
+Checked before the release:
+
+- osv.dev on both lockfiles after the update: only glib 0.18.5, proc-macro-error 1.0.4 and chrono 0.4.45 are left;
+  `npm audit`: none.
+- `cargo test` (also with `android-push`), clippy on the host and for `aarch64-linux-android`, `npm test`, `npm run
+  typecheck`, spec coverage; PR checks and the simulator suites on both pull requests.
+- FCM on an Android 16 emulator with liveactivity 1.2.2: a start, an update and an end to a running app, a start and an
+  end to an app whose process was gone.
+
+Not proven: FCM on a phone, Doze, a token that changes.
+
+The record of 1.3.0 follows.
+
 # 1.3.0 validation
 
 1.3.0 adds `replaceLayout` (`replace_layout`, TP-JS-8, TP-RUST-8) on liveactivity 1.2.1 with activitykit 1.1.0. The
