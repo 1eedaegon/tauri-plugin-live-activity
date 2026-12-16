@@ -1860,6 +1860,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "de871043f91a99fd2638da1472544ef7f415b978dfae527274395702accf946c"
 dependencies = [
  "activitykit",
+ "jni 0.22.4",
  "liveupdate",
  "serde",
  "serde_json",

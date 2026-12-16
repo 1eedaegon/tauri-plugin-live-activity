@@ -663,8 +663,15 @@ answers that activity. The capabilities say what the device's liveupdate offers 
 `pushLayer`), and `push` reads `supported` only where `pushLayer` is true and the app built the feature. The plugin's
 consumer rules keep `LiveUpdatePush`'s and `LiveUpdateBridge`'s names for R8, as liveupdate's own do.
 
-Not proven yet: no test here receives a real FCM message. The liveactivity session checked the path in its own tests,
-and a device check needs the app's Firebase project.
+The demo has this wiring (`PushService.kt`, its manifest, the feature in `src-tauri/Cargo.toml`) and turns Firebase on
+when its `google-services.json` is there ([the demo's README](../examples/demo/README.md)). Through it, on an Android 16
+emulator (API 36), FCM data messages sent with liveactivity 1.1's `push::Fcm` started, updated and ended a layout
+activity: 48 pushes, all of them drawn, removed or changed. From FCM's answer to the change in the notification the
+median was 0.3 to 0.5 s while the app's process lived, and 4.1 to 4.7 s when FCM had to start it (`am kill` before each
+push, no force-stop), the end of an activity included. Not run: a phone, Doze and the standby buckets, high priority,
+a token that changes, and `onPushed` in the page. A force-stopped app gets no FCM message at all. Those times were
+taken with plugin 1.1.0 and liveactivity 1.1.0; with plugin 1.3.0 and liveactivity 1.2.2 the same emulator showed a
+start, an update and an end to a running app, and a start and an end to an app whose process was gone.
 
 ## Plugin configuration on Android
 

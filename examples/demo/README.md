@@ -51,6 +51,15 @@ npm run tauri -- ios dev        # or: npm run tauri -- android dev
   ([Samsung Now Bar](../../docs/usage.md#samsung-now-bar)).
 - **Desktop.** A desktop build shows the page and says that the device has no backend: the start buttons
   stay off.
+- **Pushes (Android).** The app builds the plugin's feature `android-push` and has a Firebase messaging
+  service, `PushService`, that hands each data message to liveupdate
+  ([pushes from the app's server](../../docs/android-integration.md#pushes-from-the-apps-server)). It needs
+  a Firebase project of yours; Spark, the free plan, is enough. Register an Android app with the package
+  `io.github.eedaegon.liveactivitydemo`, put its `google-services.json` in `src-tauri/gen/android/app`
+  (git ignores it) and build again. The app logs its token under the tag `LiveActivityDemoPush`
+  (`adb logcat -s LiveActivityDemoPush`), and a sender of liveactivity's `push`, with the project's
+  service account key, sends to `{ "type": "fcm", "token": … }`. Without the file the app builds as
+  before and Firebase stays off.
 
 The generated Android and iOS projects are under `src-tauri/gen`.
 
