@@ -1496,14 +1496,16 @@ things of the app, and the plugin cannot do them for it:
 import { onPushed } from 'tauri-plugin-live-activity';
 
 await onPushed(({ activityKey, command, revision, code }) => {
-  // command: 'start', 'update' or 'end'; code: the contract's error code of a refusal, absent when it was taken
+  // command: 'start', 'update', 'end' or 'replace'; code: the contract's error code of a refusal, absent when it was taken
 });
 ```
 
-A start or an update that was taken comes to `onStarted` or `onUpdated` as well, after its `onPushed`, with the
-activity's record, as on iOS, when the plugin's store holds the activity; `onPushed` always comes. The plugin reports them when it drains Android's stored events: at once while the app's process lives, else when
+A start, an update or a replace that was taken comes to `onStarted` or `onUpdated` as well, after its `onPushed`, with
+the activity's record, as on iOS, when the plugin's store holds the activity; `onPushed` always comes. The plugin reports them when it drains Android's stored events: at once while the app's process lives, else when
 the app starts. `getCapabilities().androidPresentation` says what the device's liveupdate offers: `push`, its push path,
-and `pushLayer`, the hand-over to layout activities; `getCapabilities().push` is `supported` on Android where
+`pushLayer`, the hand-over to layout activities, and `pushReplace`, a push that replaces the layout reported as
+`replace` (liveupdate 1.1; where it is false, such a push is taken and reported as `update`);
+`getCapabilities().push` is `supported` on Android where
 `pushLayer` is and the app built the feature. Only layout activities take pushes on Android, not those of a template.
 
 ### React

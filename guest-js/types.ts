@@ -109,6 +109,11 @@ export interface AndroidPresentationSupport {
    */
   readonly pushLayer: boolean;
   /**
+   * Whether a push that replaces a layout activity's layout is reported as a replace (liveupdate 1.1). Where it is
+   * false such a push is still taken, and `onPushed` reports it as an update.
+   */
+  readonly pushReplace: boolean;
+  /**
    * Whether an activity can be mirrored to a paired watch (a start's `android.watchMirror`, an Android content's
    * `presentation.watchMirror`). Where it is false such a start or update answers `UNSUPPORTED_FEATURE` and posts
    * nothing.
@@ -1129,8 +1134,8 @@ export interface PushedEvent {
   readonly activityId?: string;
   /** The key the push named. */
   readonly activityKey: string;
-  /** What the push asked for. */
-  readonly command: 'start' | 'update' | 'end';
+  /** What the push asked for: `replace` for another layout, where the device has `pushReplace`. */
+  readonly command: 'start' | 'update' | 'end' | 'replace';
   /** The revision of the push's snapshot; absent for an end. */
   readonly revision?: number;
   /** Why the push was refused, an error code of the contract; absent when it did what it asked. */

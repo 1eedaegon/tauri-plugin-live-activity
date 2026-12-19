@@ -279,10 +279,8 @@ fn the_typescript_timer_style_is_what_rust_reads_and_writes() {
     let PresentationStyle::Timer(clock) = style else {
         panic!("{sent} is no timer style");
     };
-    let beside = AndroidPresentation {
-        chronometer: Some(clock.clone()),
-        ..AndroidPresentation::new(PresentationStyle::Standard)
-    };
+    let beside =
+        AndroidPresentation::new(PresentationStyle::Standard).with_chronometer(clock.clone());
     assert_eq!(
         serde_json::to_value(&beside).unwrap()["chronometer"],
         sent["value"]
@@ -308,10 +306,7 @@ fn the_typescript_timer_style_is_what_rust_reads_and_writes() {
 #[test]
 fn the_typescript_options_of_a_start_on_android_are_what_rust_reads_and_writes() {
     let ts = types();
-    let version = PublicVersion {
-        title: "Mochi".into(),
-        status: "An appointment".into(),
-    };
+    let version = PublicVersion::new("Mochi", "An appointment");
     assert_eq!(
         members(&ts, "AndroidPublicVersion"),
         written(&version, &version)
@@ -490,17 +485,15 @@ fn the_typescript_records_have_the_members_that_the_rust_models_write() {
         names(&[
             crate::PushCommand::Start,
             crate::PushCommand::Update,
-            crate::PushCommand::End
+            crate::PushCommand::End,
+            crate::PushCommand::Replace
         ])
     );
     // What an iPhone runs, and what runs a tap on Android.
     let ios = crate::IosCapabilities::default();
     assert_eq!(members(&ts, "IosSupport"), written(ios, ios));
     let target = crate::ActionTarget::new(crate::TargetKind::Service, "dev.example.app.Recorder");
-    let named = crate::ActionTarget {
-        action: Some("dev.example.app.RECORD".into()),
-        ..target.clone()
-    };
+    let named = target.clone().with_action("dev.example.app.RECORD");
     assert_eq!(members(&ts, "ActionTarget"), written(&named, &target));
     // An opening by an action names it; one by the notification itself names none.
     let opened = OpenedEvent {
