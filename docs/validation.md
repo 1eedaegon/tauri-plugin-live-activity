@@ -35,7 +35,7 @@ Checked before the release:
   self-test, among them. `test10` passed on its retry, as it has before.
 
 Not proven: what the Lock Screen draws after a replace, which the self-test does not look at; a replace on a device; a
-push that replaces; `useLiveActivity`, which does not replace. Seen by liveactivity's session with another application
+push that replaces; `useLiveActivity`, which does not replace. Measured through liveactivity with another application
 on hosted iOS 18.5 simulators (Xcode 16.4), 12 replaces timed: 10 drawn within 2 s, one at 38 s, one not yet at 15 s
 when that run stopped waiting; updates of values took about 1.5 s each. One widget process lived through each run, and
 local iOS 18.0 and 26.3 simulators drew 10 replaces of 10 as fast as an update. The cause of the late ones is not known;
@@ -176,7 +176,7 @@ Not proven:
 - No test here receives an FCM message. The demo has no messaging service and no Firebase project. The push entry and
   its outcomes are liveactivity's and liveupdate's, checked in their tests; the plugin's tests cover the event
   (`live-activity://pushed`), the capabilities' members and the feature's build.
-- No watch has shown a mirror here. The S23's paired Galaxy Watch could, and it is held by another session.
+- No watch has shown a mirror here. The S23's paired Galaxy Watch could; it was not used for this release.
 - The simulator suites do not touch Android; they run to show that iOS is unchanged.
 
 The record of 0.15.1 follows.
@@ -195,7 +195,7 @@ Checked before the tag:
 - Both lockfiles with `cargo metadata --locked --offline`.
 
 Not proven: no test here receives a token. The simulator has no APNs, and the demo app has no Push Notifications
-capability (TP-PUSH-3). The activitykit session saw the fix on an iPhone XS: the token came at once, and a
+capability (TP-PUSH-3). activitykit's own check on an iPhone XS saw the fix: the token came at once, and a
 push-to-start through APNs started an activity. That check is activitykit's, not the plugin's.
 
 The record of 0.15.0 follows.
@@ -241,7 +241,7 @@ Checked before the tag:
   npm package's 33.
 
 Not proven: no device ran this release. The S23 was in the user's own use at the time, with a dictation in the
-foreground, and the two iPhones were another session's. So none of these has been seen on a device: StandBy on an
+foreground, and the two iPhones were in use for other work. So none of these has been seen on a device: StandBy on an
 iPhone, an activity asked to stay off a paired watch, Android's screen of Live Updates, or the channels' names. What
 liveupdate 0.9.0 and liveactivity 0.12.0 checked of their own is theirs.
 
