@@ -1,3 +1,22 @@
+# 1.4.0 validation
+
+1.4.0 takes liveactivity 1.3.0, with liveupdate 1.1.2 and activitykit 1.1.1 (PR #94).
+
+Checked before the release:
+
+- A first push with only the new versions and the declarations' test failed as it should (run 50539811439): the tests
+  built liveupdate's structs, now `#[non_exhaustive]`, by literal, and the Android library still compiled against
+  wear-ongoing 1.1.0. The plugin's own code compiled unchanged.
+- PR checks (run 50544764561) and the simulator suites with Android unit tests and lint (run 50544759355): `cargo test`
+  on Linux and Windows, clippy, `npm test`, the type check, spec coverage, both iOS simulator demos.
+- `tools/sync-liveupdate.ts`: the library's Kotlin is liveupdate 1.1.2's, byte for byte.
+
+Not proven: a pushed replace on a device or an emulator (`onPushed` with `replace`), the foreground post that comes
+again after a burst, and a host whose compileSdk is below 37 on Android Gradle plugin 9, which may refuse the
+library's AAR metadata.
+
+The record of 1.3.1 follows.
+
 # 1.3.1 validation
 
 1.3.1 takes liveactivity 1.2.2 and asks for serde_json 1.0.157; the lockfiles move past their advisories (PR #89). The
