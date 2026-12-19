@@ -121,12 +121,12 @@ test("the Android library compiles against the library of a watch's Ongoing Acti
   const adapter = 'android/src/main/java/io/github/eedaegon/liveupdate';
   const naming = readdirSync(join(root, adapter)).filter(name => /androidx\.wear\.ongoing/.test(readFileSync(join(root, adapter, name), 'utf8')));
   assert.deepEqual(naming, ['WearOngoing.kt']);
-  const gradle = readFileSync(join(root, 'android/build.gradle.kts'), 'utf8');
-  const wear = [...gradle.matchAll(/^\s*(\w+)\("androidx\.wear:wear-ongoing:([\d.]+)"\)/gm)].map(([, how, version]) => [how, version]);
-  assert.deepEqual(wear, [['compileOnly', '1.1.0']]);
+  const wear = (path: string): string[][] => [...readFileSync(path, 'utf8')
+    .matchAll(/^\s*(\w+)\("androidx\.wear:wear-ongoing:([\d.]+)"\)/gm)].map(([, how = '', version = '']) => [how, version]);
   // What liveupdate's own Gradle file compiles against is what the plugin compiles against.
-  const theirs = readFileSync(join(liveupdateDir(), 'android/build.gradle.kts'), 'utf8');
-  assert.match(theirs, /^\s*compileOnly\("androidx\.wear:wear-ongoing:1\.1\.0"\)/m);
+  const theirs = wear(join(liveupdateDir(), 'android/build.gradle.kts')).filter(([how]) => how === 'compileOnly');
+  assert.equal(theirs.length, 1);
+  assert.deepEqual(wear(join(root, 'android/build.gradle.kts')), theirs);
   // R8 in an app without that library: liveupdate's consumer rules for the class are the plugin's too.
   const rule = (text: string): string[] => text.split('\n').filter(line => /^-(?:dontwarn|keep)\b.*(?:androidx\.wear|NotificationCompat|WearOngoing)/.test(line)).sort();
   const ours = rule(readFileSync(join(root, 'android/consumer-rules.pro'), 'utf8'));

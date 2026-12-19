@@ -399,6 +399,11 @@ A service that may run before the activity starts, or after it ends, keeps a not
 its own under `fallbackId` otherwise, so that Android always has one within seconds of the start; when the activity
 ends the service shows its own again and stays in the foreground (liveupdate 0.8).
 
+A service leaves the foreground with `LiveUpdateForeground.detach(service)`, not with its own `stopForeground`.
+Android may drop a service's post of the notification after a burst of posts; the library then posts it through the
+service again 1.2 s later, up to three times (liveupdate 1.1.2). Before Android 10 the library cannot tell that a
+service called `stopForeground` itself, and may put such a service back in the foreground within those seconds.
+
 ## A tap that runs your own code
 
 A button can run a service, a foreground service or a receiver of the app at once, with no screen, from the lock
@@ -657,10 +662,12 @@ with no `android:process`, and let the meta-data name the library that links the
 
 A message without liveupdate's members is the app's: `handle` answers `false`. What each push did, taken or refused,
 is stored as an event, which the plugin reports as `live-activity://pushed` (`onPushed`, Rust `PUSHED_EVENT`) when it
-drains the stored events, and a start or an update that was taken, after it, also as `live-activity://started` or
-`live-activity://updated` when the plugin's store holds the activity. FCM delivers a message at least once: a start that comes again after its activity ended
-answers that activity. The capabilities say what the device's liveupdate offers (`androidPresentation.push` and
-`pushLayer`), and `push` reads `supported` only where `pushLayer` is true and the app built the feature. The plugin's
+drains the stored events, and a start, an update or a replace that was taken, after it, also as
+`live-activity://started` or `live-activity://updated` when the plugin's store holds the activity. A push that replaces
+the layout is reported with the command `replace` where the device offers `androidPresentation.pushReplace`
+(liveupdate 1.1), and as an `update` elsewhere. FCM delivers a message at least once: a start that comes again after its activity ended
+answers that activity. The capabilities say what the device's liveupdate offers (`androidPresentation.push`,
+`pushLayer` and `pushReplace`), and `push` reads `supported` only where `pushLayer` is true and the app built the feature. The plugin's
 consumer rules keep `LiveUpdatePush`'s and `LiveUpdateBridge`'s names for R8, as liveupdate's own do.
 
 The demo has this wiring (`PushService.kt`, its manifest, the feature in `src-tauri/Cargo.toml`) and turns Firebase on

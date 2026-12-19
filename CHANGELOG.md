@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.0
+
+Built on liveactivity 1.3.0, from 1.2.2, with liveupdate 1.1.2, from 0.12.3, and activitykit 1.1.1.
+
+- **A pushed replace on Android.** A push from the app's server that replaces a layout activity's layout comes to
+  `onPushed` with the command `replace` where the device offers `androidPresentation.pushReplace` (liveupdate 1.1),
+  and as `update` elsewhere; taken, it also comes to `onUpdated`. `PushedEvent.command` and the capability
+  `pushReplace` are new in the TypeScript declarations.
+- **A foreground notification that Android dropped is posted again.** After a burst of posts Android may drop a
+  service's post of the held activity's notification; the library posts it through the service again 1.2 s later, up
+  to three times. A service leaves the foreground with `LiveUpdateForeground.detach`, not its own `stopForeground`
+  ([A foreground service](docs/android-integration.md#a-foreground-service)).
+- **Rust: liveupdate's structs are `#[non_exhaustive]`.** The Android models that the plugin re-exports from liveupdate
+  (`AndroidPresentation`, `ProgressStyle`, `PublicVersion`, `ActionTarget` and the others) are built on their
+  constructors and `with_*` setters, and matched with `..`; Rust code that builds one by a struct literal changes. The
+  JSON and the TypeScript side do not.
+- The plugin's Android library compiles against `androidx.wear:wear-ongoing` 1.1.1, as liveupdate's does.
+
 ## 1.3.1
 
 Built on liveactivity 1.2.2, from 1.2.1, with activitykit 1.1.0 and liveupdate 0.12.3.
