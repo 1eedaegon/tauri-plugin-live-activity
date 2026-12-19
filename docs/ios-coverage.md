@@ -15,7 +15,7 @@ This page records the alpha releases, whose iOS backend was the plugin's own Swi
 | iOS app running on Mac / Mac Catalyst | Unsupported by this plugin | Explicit platform gate; desktop Tauri has a separate unsupported implementation |
 | Other idioms | Unsupported | OS policy unit case |
 | visionOS, including compatible iPhone/iPad apps | Unsupported; no visionOS runtime validation | Apple documents that start requests fail; no claim of tested compatibility-mode detection |
-| Physical iPhone/iPad; Apple Watch, Mac forwarding, CarPlay | Not validated in this session | Requires physical devices and the relevant pairing/setup |
+| Physical iPhone/iPad; Apple Watch, Mac forwarding, CarPlay | Not validated | Requires physical devices and the relevant pairing/setup |
 
 Apple introduced iPad Live Activities with iPadOS 17 in [Meet ActivityKit, WWDC23](https://developer.apple.com/videos/play/wwdc2023/10184/). A Swift `#available(iOS 16.1, *)` check alone is insufficient to distinguish older iPads. The same device/OS policy now controls capabilities, permission applicability, and command execution; native Swift availability checks remain in place for safe API use. Platform support is separate from the person's app settings. Apple’s [ActivityKit overview](https://developer.apple.com/documentation/activitykit) explicitly excludes visionOS, including compatible iPhone/iPad apps. This release does not introduce a dependency on the newer SDK-only compatibility detection API or claim that Vision compatibility mode was tested.
 

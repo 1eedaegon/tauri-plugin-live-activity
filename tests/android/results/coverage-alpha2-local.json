@@ -40,7 +40,7 @@
     "android/src/main/java/io/github/eedaegon/liveactivity/PreferencesStore.kt": "5e6db698e0f4fd71b810bdff8fd57ea55ce29f39ca5fb032b870b87addbde585",
     "android/src/main/res/drawable/live_activity_status.xml": "592a662299d92338347ac345d53dc3a4277b6ef954b44a8c56152cbe516d1409"
   },
-  "review": "Independent JS demo agent reviewed native source and tests: no HIGH or CRITICAL findings.",
+  "review": "Independent review of the native source and tests: no HIGH or CRITICAL findings.",
   "permissionDialogApis": [
     36,
     37
