@@ -199,3 +199,21 @@ test("the library carries liveupdate's alarm and its start receiver, and leaves 
   const types = readFileSync(join(root, 'guest-js/types.ts'), 'utf8');
   for (const member of ['scheduledStart', 'exactStart']) assert.match(types, new RegExp(`readonly ${member}: boolean;`));
 });
+
+// TP-ANDROID-27
+test("the Android library asks a host for compileSdk 36, as liveupdate's AAR does, and carries its rules for API 37's classes", () => {
+  // The Android Gradle plugin 9 writes a library's own compileSdk into its AAR metadata unless told: a host below 37
+  // would stop at checkAarMetadata. liveupdate's Gradle file says what its Kotlin asks of a host.
+  const minCompileSdk = (path: string): string[] => [...readFileSync(path, 'utf8').matchAll(/^\s*minCompileSdk = (\d+)$/gm)]
+    .map(([, level = '']) => level);
+  const theirs = minCompileSdk(join(liveupdateDir(), 'android/build.gradle.kts'));
+  assert.deepEqual(theirs, ['36']);
+  assert.deepEqual(minCompileSdk(join(root, 'android/build.gradle.kts')), theirs);
+  // That Kotlin names classes of API 37 behind a check of the running version; R8 in a host at 36 does not have them.
+  const metric = (path: string): string[] => readFileSync(path, 'utf8').split('\n').filter(line => /^-dontwarn android\.app\.Notification\$Metric/.test(line));
+  const rules = metric(join(liveupdateDir(), 'android/consumer-rules.pro'));
+  assert.equal(rules.length, 1);
+  assert.deepEqual(metric(join(root, 'android/consumer-rules.pro')), rules);
+  // The host that CI builds for release with R8 compiles against 36.
+  assert.match(readFileSync(join(root, 'tests/android/host/build.gradle.kts'), 'utf8'), /^\s*compileSdk = 36$/m);
+});
