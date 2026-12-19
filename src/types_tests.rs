@@ -490,6 +490,7 @@ fn the_typescript_records_have_the_members_that_the_rust_models_write() {
         names(&[
             crate::PushCommand::Start,
             crate::PushCommand::Update,
+            crate::PushCommand::Replace,
             crate::PushCommand::End
         ])
     );
