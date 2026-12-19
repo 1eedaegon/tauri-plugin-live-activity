@@ -491,11 +491,9 @@ impl liveactivity::LiveActivityBackend for Alarms {
     fn capabilities(&self) -> liveactivity::BackendFuture<'_, crate::Capabilities> {
         use std::sync::atomic::Ordering;
         self.asked.fetch_add(1, Ordering::SeqCst);
-        let presentation = crate::PresentationCapabilities {
-            scheduled_start: true,
-            exact_start: self.allowed.load(Ordering::SeqCst),
-            ..Default::default()
-        };
+        let presentation = crate::PresentationCapabilities::default()
+            .with_scheduled_start(true)
+            .with_exact_start(self.allowed.load(Ordering::SeqCst));
         let support = FeatureSupport::Supported;
         let capabilities = crate::Capabilities {
             platform: "android".into(),

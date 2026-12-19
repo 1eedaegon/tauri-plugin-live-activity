@@ -108,8 +108,9 @@ struct Held {
     variants: BTreeSet<&'static str>,
 }
 
-/// Every pattern names every member, so a member that a later liveupdate adds does not compile here before the
-/// fixture has it, and with the fixture the TypeScript declarations and the test on Android. The `Timer` of a timer
+/// Every pattern names every member that liveupdate has now. Its structs are `#[non_exhaustive]` from 1.0, so each
+/// pattern ends in `..`, and a member that a later liveupdate adds compiles here unnamed: the fixture's round trip
+/// and the TypeScript declarations' test are what notice it. The `Timer` of a timer
 /// style is liveupdate's, which is not among the plugin's exports (TP-RUST-2): this file names it through the
 /// liveactivity crate.
 impl Held {
@@ -162,6 +163,7 @@ impl Held {
             wear_ongoing_activity,
             local_only,
             watch_mirror,
+            ..
         } = presentation;
         self.member(
             "presentation.shortCriticalText",
@@ -177,6 +179,7 @@ impl Held {
                 authentication_required,
                 open_url,
                 target,
+                ..
             } = action;
             self.icon("action.icon", icon);
             self.member("action.authenticationRequired", *authentication_required);
@@ -186,6 +189,7 @@ impl Held {
                 kind,
                 component: _,
                 action,
+                ..
             }) = target
             {
                 self.member("action.target.action", action.is_some());
@@ -198,7 +202,10 @@ impl Held {
             }
         }
         self.member("presentation.samsungNowBar", samsung_now_bar.is_some());
-        if let Some(SamsungNowBar { primary, secondary }) = samsung_now_bar {
+        if let Some(SamsungNowBar {
+            primary, secondary, ..
+        }) = samsung_now_bar
+        {
             self.member("samsungNowBar.primary", primary.is_some());
             self.member("samsungNowBar.secondary", secondary.is_some());
         }
@@ -225,7 +232,9 @@ impl Held {
             PresentationStyle::Standard => {
                 self.variants.insert("style: standard");
             }
-            PresentationStyle::BigText(BigTextStyle { text: _, summary }) => {
+            PresentationStyle::BigText(BigTextStyle {
+                text: _, summary, ..
+            }) => {
                 self.variants.insert("style: bigText");
                 self.member("bigText.summary", summary.is_some());
             }
@@ -240,6 +249,7 @@ impl Held {
             PresentationStyle::Metric(MetricStyle {
                 metrics,
                 critical_metric,
+                ..
             }) => {
                 self.variants.insert("style: metric");
                 self.member("metric.criticalMetric", critical_metric.is_some());
@@ -262,6 +272,7 @@ impl Held {
             start_icon,
             end_icon,
             tracker_icon,
+            ..
         } = progress;
         self.member("progress.indeterminate", *indeterminate);
         self.member("progress.styledByProgress", *styled_by_progress);
@@ -275,6 +286,7 @@ impl Held {
                 id,
                 color,
                 semantic_style,
+                ..
             } = segment;
             self.member("segment.id", id.is_some());
             self.member("segment.color", color.is_some());
@@ -286,6 +298,7 @@ impl Held {
                 id,
                 color,
                 semantic_style,
+                ..
             } = point;
             self.member("point.id", id.is_some());
             self.member("point.color", color.is_some());
@@ -298,24 +311,25 @@ impl Held {
             label: _,
             value,
             semantic_style,
+            ..
         } = metric;
         self.semantic("metric.semanticStyle", semantic_style);
         match value {
-            MetricValue::Integer { value: _, unit } => {
+            MetricValue::Integer { value: _, unit, .. } => {
                 self.variants.insert("metric: integer");
                 self.member("integer.unit", unit.is_some());
             }
-            MetricValue::Decimal { value: _, unit } => {
+            MetricValue::Decimal { value: _, unit, .. } => {
                 self.variants.insert("metric: decimal");
                 self.member("decimal.unit", unit.is_some());
             }
             MetricValue::Text(_) => {
                 self.variants.insert("metric: text");
             }
-            MetricValue::Stopwatch { started_at: _ } => {
+            MetricValue::Stopwatch { started_at: _, .. } => {
                 self.variants.insert("metric: stopwatch");
             }
-            MetricValue::Countdown { ends_at: _ } => {
+            MetricValue::Countdown { ends_at: _, .. } => {
                 self.variants.insert("metric: countdown");
             }
             _ => {
@@ -332,8 +346,10 @@ fn clock(clock: &TimerStyle) {
         timer: Timer {
             started_at: _,
             ends_at: _,
+            ..
         },
         counts_down: _,
+        ..
     } = clock;
 }
 
@@ -342,6 +358,7 @@ fn locked(version: &PublicVersion) {
     let PublicVersion {
         title: _,
         status: _,
+        ..
     } = version;
 }
 

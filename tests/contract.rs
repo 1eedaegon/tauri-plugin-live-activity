@@ -248,11 +248,9 @@ fn requests_are_built_on_the_constructors_through_the_plugins_exports() {
     snapshot.android = Some(AndroidContent::new(
         "Ride",
         "On the way",
-        AndroidPresentation {
-            public_version: Some(PublicVersion::new("Ride", "Soon")),
-            wear_ongoing_activity: false,
-            ..AndroidPresentation::new(PresentationStyle::Progress(track))
-        },
+        AndroidPresentation::new(PresentationStyle::Progress(track))
+            .with_public_version(PublicVersion::new("Ride", "Soon"))
+            .with_wear_ongoing_activity(false),
     ));
     assert_eq!(
         serde_json::to_value(&snapshot).unwrap()["android"],
@@ -280,18 +278,11 @@ fn requests_are_built_on_the_constructors_through_the_plugins_exports() {
         json!({"startedAt":10,"endsAt":20})
     );
     let clock = TimerStyle::new(liveupdate::Timer::new(10, 20), true);
-    let steps = Metric::new(
-        "Steps",
-        MetricValue::Integer {
-            value: 42,
-            unit: None,
-        },
-    );
-    let presentation = AndroidPresentation {
-        actions: vec![NotificationAction::new("call", "Call")],
-        chronometer: Some(clock),
-        ..AndroidPresentation::new(PresentationStyle::Metric(MetricStyle::new(vec![steps])))
-    };
+    let steps = Metric::new("Steps", MetricValue::integer(42, None));
+    let presentation =
+        AndroidPresentation::new(PresentationStyle::Metric(MetricStyle::new(vec![steps])))
+            .with_actions(vec![NotificationAction::new("call", "Call")])
+            .with_chronometer(clock);
     assert_eq!(
         serde_json::to_value(&presentation).unwrap(),
         json!({"style":{"kind":"metric","value":{"metrics":[{"label":"Steps","value":{"kind":"integer","value":{"value":42}}}]}},
@@ -382,10 +373,7 @@ fn a_progress_style_built_on_its_constructor_is_styled_by_its_progress() {
     assert!(!read.styled_by_progress);
     assert_eq!(serde_json::to_value(&read).unwrap(), sent);
     // And a caller turns it off by name.
-    let plain = ProgressStyle {
-        styled_by_progress: false,
-        ..built
-    };
+    let plain = built.with_styled_by_progress(false);
     assert_eq!(serde_json::to_value(&plain).unwrap(), sent);
 }
 
