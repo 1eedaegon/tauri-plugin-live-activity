@@ -1,7 +1,9 @@
 # Android integration and verification
 
-The Android adapter requires API 26 (Android 8) or newer and compile SDK 37. The host app sets
-its own target SDK and supplies its usual Tauri Android project. Register the Rust
+The Android adapter requires API 26 (Android 8) or newer. The plugin's Android library compiles against SDK 37
+itself, and asks the host app to compile against API 36 or later (`compileSdk = 36`, its AAR metadata's
+`minCompileSdk`, since 1.4.1; before it, a host on the Android Gradle plugin 9 below 37 stopped at
+`checkDebugAarMetadata`). The host app sets its own target SDK and supplies its usual Tauri Android project. Register the Rust
 plugin and grant the Tauri command permissions, as the [usage guide](usage.md#install) shows.
 The plugin manifest merges `POST_NOTIFICATIONS` and `POST_PROMOTED_NOTIFICATIONS` and
 liveupdate's three receivers, which are not exported: one for button taps, one for

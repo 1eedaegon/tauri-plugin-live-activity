@@ -1,3 +1,17 @@
+# 1.4.1 validation
+
+1.4.1 asks a host to compile against API 36 or later, on liveactivity 1.3.1 and liveupdate 1.1.3.
+
+- The new host app of `tests/android` (compileSdk 36, Android Gradle plugin 9.3.1, release with R8) failed first, on
+  1.4.0's library (run 50556637887): `Dependency ':live-activity' requires libraries and applications that depend on
+  it to compile against version 37 or later of the Android APIs. :host is currently compiled against android-36.`
+- With `aarMetadata.minCompileSdk = 36` and liveupdate's rule for `Notification$Metric*` it builds for release.
+- The Kotlin of the library is liveupdate 1.1.3's (the same as 1.1.2's).
+
+Not proven: a Tauri app's own Android project at compileSdk 36, which the host app of the tests stands for.
+
+The record of 1.4.0 follows.
+
 # 1.4.0 validation
 
 1.4.0 takes liveactivity 1.3.0, with liveupdate 1.1.2 and activitykit 1.1.1 (PR #94).

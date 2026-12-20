@@ -79,7 +79,7 @@ listed as tested.
 | Apple Swift package | activitykit's: Swift tools 5.9, built for iOS 15+; activity features need the OS versions in the table above. The plugin has no Swift of its own since 0.5 |
 | Demo and Widget Extension | The demo app's and the widget extension's deployment target is iOS 16.1 (the extension's 16.2 from 0.5 to 0.12); the 17+ rule applies on iPad |
 | Apple toolchain for checks | Xcode 27.2 / iOS SDK 27.2 for the alpha releases; Xcode 26.3 for the 0.2.0 checks and since 0.5 |
-| Android package | `minSdk = 26` since alpha.3; `compileSdk = 37` |
+| Android package | `minSdk = 26` since alpha.3; `compileSdk = 37`; a host compiles against API 36 or later (`minCompileSdk = 36` since 1.4.1) |
 | Android toolchain for checks | JDK 21, Android SDK 37, NDK 30 |
 
 Xcode 27.2 builds for deployment targets from iOS 15, but it runs apps on devices and
