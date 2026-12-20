@@ -10,6 +10,22 @@
 
 Not proven: a Tauri app's own Android project at compileSdk 36, which the host app of the tests stands for.
 
+A pushed replace after the release, on an Android 16 emulator (API 36): the demo with a Firebase project, built with
+1.4.1 and NDK 30, and a sender on liveactivity 1.3.1's `push::Fcm`. `getCapabilities()` said `push: 'supported'`,
+`androidPresentation.pushLayer` and `pushReplace` true. Read in the page from the plugin's events and from
+`dumpsys notification`:
+
+- A start: `pushed` (`start`, revision 0), then `started` with the record; the notification showed in 2 s.
+- A replace with another layout and other keys: `pushed` with `command: 'replace'` and revision 1, then `updated`
+  with the record at revision 1 and the replace's values; the notification took the new title and became a big-text
+  style in 2 s.
+- An update with the start's key after it: `pushed` (`update`, revision 2) with `code: 'INVALID_INPUT'`; the
+  notification kept the replace's content.
+- An end: `pushed` (`end`); the notification went in 1 s. No crash.
+
+Not run: a replace pushed to an app whose process was gone, and a device without `pushReplace`, where it is reported
+as `update`.
+
 1.4.0 on a phone: a new Tauri 2 app set up by `npx rumia setup` (rumia 1.4.0, which added the plugin at `=1.4.0`, its
 12 permissions and minSdk 26; the lock took liveactivity 1.3.1 and liveupdate 1.1.3) ran on a Galaxy S23 with Android 17
 (API 37). Tauri's generated project had compileSdk 37 and the Android Gradle plugin 9.5.2. Read from the page's results
