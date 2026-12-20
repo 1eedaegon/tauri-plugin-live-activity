@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.1
+
+Built on liveactivity 1.3.1, from 1.3.0, with liveupdate 1.1.3, from 1.1.2.
+
+- **An app that compiles against API 36 builds again on the Android Gradle plugin 9.** The plugin's Android library
+  compiles against SDK 37, and AGP 9 wrote that into its AAR metadata as what a host must compile against, so a host
+  at `compileSdk = 36` stopped at `checkDebugAarMetadata` (every release before this one). The library now asks for
+  36 (`aarMetadata.minCompileSdk`), as liveupdate 1.1.3's AAR does, and its consumer rules tell R8 that Android 17's
+  `Notification$Metric*` classes, which liveupdate's Kotlin names only behind a check of the running version, may be
+  missing. A host app at compileSdk 36 now builds for release with R8 in CI (TP-ANDROID-27).
+- No API changes.
+
 ## 1.4.0
 
 Built on liveactivity 1.3.0, from 1.2.2, with liveupdate 1.1.2, from 0.12.3, and activitykit 1.1.1.

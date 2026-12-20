@@ -16,6 +16,11 @@ android {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
+        // What a host compiles against (TP-ANDROID-27), as liveupdate's AAR asks: the Android Gradle plugin 9 would
+        // write this library's own compileSdk, and nothing the library asks of a host's android.jar is beyond API 36.
+        aarMetadata {
+            minCompileSdk = 36
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8

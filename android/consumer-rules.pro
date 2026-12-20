@@ -14,3 +14,6 @@
 -dontwarn androidx.wear.ongoing.**
 -dontwarn androidx.core.app.NotificationCompat$Builder
 -keep class io.github.eedaegon.liveupdate.WearOngoing { *; }
+# liveupdate's Kotlin names Android 17's metric classes only behind a check of the running version; a host that
+# compiles against API 36 has none of them (liveupdate's own consumer rules, TP-ANDROID-27).
+-dontwarn android.app.Notification$Metric*
