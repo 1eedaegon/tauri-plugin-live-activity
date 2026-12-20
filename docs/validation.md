@@ -10,6 +10,16 @@
 
 Not proven: a Tauri app's own Android project at compileSdk 36, which the host app of the tests stands for.
 
+1.4.0 on a phone: a new Tauri 2 app set up by `npx rumia setup` (rumia 1.4.0, which added the plugin at `=1.4.0`, its
+12 permissions and minSdk 26; the lock took liveactivity 1.3.1 and liveupdate 1.1.3) ran on a Galaxy S23 with Android 17
+(API 37). Tauri's generated project had compileSdk 37 and the Android Gradle plugin 9.5.2. Read from the page's results
+and `dumpsys notification` for the app: a progress activity started, updated and ended; a layout activity started
+(progress style, `shortCriticalText` 60%), updated, replaced by `replace_layout` (the notification became a big-text
+style at revision 2), refused an update with the old layout's keys (`INVALID_INPUT`, the notification unchanged), ended,
+and started again with its own layout. Each was promoted (`PROMOTED_ONGOING`); the first start brought the system's
+notification dialog. With NDK 27.3 Android warned that the app's library was not 16 KB aligned; with NDK 30 it did not.
+Not run there: a pushed replace, images, the Now Bar.
+
 The record of 1.4.0 follows.
 
 # 1.4.0 validation
