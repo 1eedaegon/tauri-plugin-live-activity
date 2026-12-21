@@ -23,8 +23,13 @@ A pushed replace after the release, on an Android 16 emulator (API 36): the demo
   notification kept the replace's content.
 - An end: `pushed` (`end`); the notification went in 1 s. No crash.
 
-Not run: a replace pushed to an app whose process was gone, and a device without `pushReplace`, where it is reported
-as `update`.
+The same emulator the next day, with the app's process gone before each push (`am kill` after Home, checked with
+`pidof`, no force-stop): a replace brought the new layout to the notification in 4 s, FCM having started the app's
+process; an update with the start's key, the process gone again, was refused and the notification kept the replace's
+content; an end, the process gone, removed it in 4 s. No crash. What the page hears of these at the app's next start
+was not read.
+
+Not run: a device without `pushReplace`, where a replace is reported as `update`.
 
 1.4.0 on a phone: a new Tauri 2 app set up by `npx rumia setup` (rumia 1.4.0, which added the plugin at `=1.4.0`, its
 12 permissions and minSdk 26; the lock took liveactivity 1.3.1 and liveupdate 1.1.3) ran on a Galaxy S23 with Android 17
