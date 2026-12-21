@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.2
+
+- **setup's `LiveActivityCustomViews.swift` compiles.** The file that setup created had every view of its example in a
+  comment inside `[ ]`, an empty array literal, which Swift refuses where a dictionary is wanted, so a new app's iOS
+  build failed right after setup (`use [:] to get an empty dictionary literal`). The file now returns `[:]`, with the
+  example in a comment above it, and a test type-checks it, as written and with the example taken in, against the
+  locked activitykit's `ActivityKitViews` (TP-SETUP-11). An app's file that is setup's earlier one byte for byte is
+  replaced when setup runs again; a file with any change of the app's is kept.
+- No API changes.
+
 ## 1.4.1
 
 Built on liveactivity 1.3.1, from 1.3.0, with liveupdate 1.1.3, from 1.1.2.

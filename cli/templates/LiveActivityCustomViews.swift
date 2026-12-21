@@ -15,11 +15,13 @@ import SwiftUI
 @objc(ActivityKitCustomViews)
 final class LiveActivityCustomViews: ActivityKitCustomViewRegistry {
     override class var views: [String: ActivityKitCustomView] {
-        [
-            // The layout node `custom('ring', { props: { level: bind('bowl') } })` draws this ring:
-            // "ring": ActivityKitCustomView { props in
-            //     Circle().trim(from: 0, to: props.number("level") ?? 0).stroke(lineWidth: 4).rotationEffect(.degrees(-90))
-            // },
-        ]
+        // No views yet. The layout node `custom('ring', { props: { level: bind('bowl') } })` would draw this ring, with
+        // the dictionary below in place of `[:]`:
+        // [
+        //     "ring": ActivityKitCustomView { props in
+        //         Circle().trim(from: 0, to: props.number("level") ?? 0).stroke(lineWidth: 4).rotationEffect(.degrees(-90))
+        //     },
+        // ]
+        [:]
     }
 }

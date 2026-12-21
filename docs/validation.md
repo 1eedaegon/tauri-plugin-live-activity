@@ -1,3 +1,19 @@
+# 1.4.2 validation
+
+1.4.2 fixes the `LiveActivityCustomViews.swift` that setup creates. It came up on a new Tauri 2 app (create-tauri-app,
+vanilla-ts) after `tauri ios init` and setup: `tauri ios build --debug --target x86_64` with Xcode 26.3 failed with
+`LiveActivityCustomViews.swift:18:9: error: use [:] to get an empty dictionary literal`, its only error. The demo has a
+file of its own with views, which is why no check here had compiled the template.
+
+- The new test type-checked setup's file against the locked activitykit's `ActivityKitViews` and failed first with
+  that error; with `[:]` it passes, also with the example taken out of its comment.
+- A test runs setup on the earlier file: it is replaced; with a view of the app's in it, it is kept.
+- `npm test`, `npm run typecheck`, spec coverage; PR checks.
+
+Not proven: an iOS build of a new app with 1.4.2's setup.
+
+The record of 1.4.1 follows.
+
 # 1.4.1 validation
 
 1.4.1 asks a host to compile against API 36 or later, on liveactivity 1.3.1 and liveupdate 1.1.3.
