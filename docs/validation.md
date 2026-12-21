@@ -29,6 +29,20 @@ process; an update with the start's key, the process gone again, was refused and
 content; an end, the process gone, removed it in 4 s. No crash. What the page hears of these at the app's next start
 was not read.
 
+On a Galaxy S23 with Android 17 (API 37), the demo built with 1.4.1 and NDK 30 for arm64: `getCapabilities()` said
+`push: 'supported'` and `pushLayer`, `pushReplace` and `samsungNowBar` true.
+
+- By FCM with the app running: a start (`pushed` start, `started`), a replace (`pushed` with `command: 'replace'` at
+  revision 1, `updated` with the replace's values; the notification became a big-text style in 2 s and stayed
+  `PROMOTED_ONGOING`), an end (gone in 1 s).
+- By FCM with the app's process gone before each push: a replace redrew the notification in 3 s, FCM having started
+  the process; an end removed it in 2 s. No crash.
+- The Now Bar: a layout start from the page with an Android content whose presentation has `samsungNowBar` (primary
+  "12 min", secondary "On the way") and `shortCriticalText`. The start answered `active` and `promoted`, and the
+  notification carried Samsung's extras `android.ongoingActivityNoti.nowbarPrimaryInfo` and `nowbarSecondaryInfo`
+  with those texts, `primaryInfo`, `secondaryInfo` and `style` 1, beside `android.shortCriticalText`. What the Now Bar
+  drew on the phone's screen was not looked at.
+
 Not run: a device without `pushReplace`, where a replace is reported as `update`.
 
 1.4.0 on a phone: a new Tauri 2 app set up by `npx rumia setup` (rumia 1.4.0, which added the plugin at `=1.4.0`, its
