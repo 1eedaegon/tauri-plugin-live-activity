@@ -2,6 +2,7 @@
 // XcodeGen spec that adds the widget extension on activitykit's Swift package, the App Group, and the regenerated
 // Xcode project. An app that 0.2 or 0.3 set up loses the plugin's old Swift files on the way (migration.mts).
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { OLD_MODULES, RETIRED, released, renameCustomViews } from './migration.mjs';
@@ -21,6 +22,11 @@ const WIDGET_TEMPLATE = join('templates', 'ios', 'Widget.swift');
 /** The app's own file: created once from the template and never written again, but for the names of activitykit. */
 const CUSTOM_VIEWS = 'LiveActivityCustomViews.swift';
 const CUSTOM_VIEWS_TEMPLATE = new URL('./templates/LiveActivityCustomViews.swift', import.meta.url);
+/**
+ * The SHA-256 of the LiveActivityCustomViews.swift that setup created before 1.4.2: its views were an empty `[ ]`, which
+ * Swift refuses for a dictionary, so the app's build failed. That file, untouched, is replaced (TP-SETUP-11).
+ */
+const BROKEN_CUSTOM_VIEWS = 'f41437ab62aa5e4302f285bc4bee363359e246d83c2a64abdc740cc64b3c20aa';
 const GROUP = /^group\.[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*$/;
 const PLIST_KEY = 'NSSupportsLiveActivities';
 
@@ -126,19 +132,22 @@ function appGroupFor({ appGroup, config }: SetupContext, apple: string, project:
 
 /**
  * LiveActivityCustomViews.swift belongs to the app: created once, then never written again, except that a file of 0.3
- * takes activitykit's names, its views kept.
+ * takes activitykit's names, its views kept, and the file that setup created before 1.4.2, untouched, is replaced.
  */
 function customViewsStep({ show }: SetupContext, widget: string): PlannedStep {
   const path = join(widget, CUSTOM_VIEWS);
   const current = readText(path);
+  const stub = readText(CUSTOM_VIEWS_TEMPLATE);
+  if (stub === undefined) {
+    throw new SetupError('This copy of tauri-plugin-live-activity has no cli/templates/LiveActivityCustomViews.swift. Install the package again.');
+  }
+  if (current !== undefined && createHash('sha256').update(current).digest('hex') === BROKEN_CUSTOM_VIEWS) {
+    return step('updated', show(path), "setup's earlier file did not compile (an empty `[ ]`); it had no views", writeFile(path, stub));
+  }
   if (current !== undefined) {
     const renamed = renameCustomViews(current);
     if (renamed === undefined) return step('unchanged', show(path));
     return step('updated', show(path), "activitykit's names for the registry and its types; your views are kept", writeFile(path, renamed));
-  }
-  const stub = readText(CUSTOM_VIEWS_TEMPLATE);
-  if (stub === undefined) {
-    throw new SetupError('This copy of tauri-plugin-live-activity has no cli/templates/LiveActivityCustomViews.swift. Install the package again.');
   }
   return step('created', show(path), 'yours, for custom views; setup never changes it again', writeFile(path, stub));
 }

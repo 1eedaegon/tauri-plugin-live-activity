@@ -21,6 +21,7 @@ import type { Crate, SetupOptions, SetupResult } from '../cli/setup.mjs';
 import type { StepReport, StepStatus } from '../cli/steps.mjs';
 import { fontNames } from '../cli/widget-files.mjs';
 import { addInclude, appGroupOf, drawsSmallFamily, readProject } from '../cli/xcodegen.mjs';
+import { activitykitDir } from '../tools/activitykit.ts';
 import { list, member, present, record, text } from './support.ts';
 import type { JsonObject } from './support.ts';
 
@@ -917,6 +918,25 @@ test('creates LiveActivityCustomViews.swift once and never writes it again', t =
   assert.equal(statuses(result)['src-tauri/gen/apple/LiveActivityWidget/LiveActivityCustomViews.swift'], 'unchanged');
 });
 
+// TP-SETUP-11
+test('replaces the LiveActivityCustomViews.swift that setup created before 1.4.2, which did not compile, and keeps one with views', t => {
+  const context = makeApp(t);
+  run(context);
+  const file = widgetPath(context, 'LiveActivityCustomViews.swift');
+  const broken = readFileSync(join(repo, 'tests/fixtures/setup/LiveActivityCustomViews-before-1.4.2.swift'), 'utf8');
+  writeFileSync(file, broken);
+
+  const result = run(context);
+
+  assert.equal(statuses(result)['src-tauri/gen/apple/LiveActivityWidget/LiveActivityCustomViews.swift'], 'updated');
+  assert.equal(readFileSync(file, 'utf8'), customViewsStub);
+  // The same file with a view of the app's is the app's: it compiles, and setup leaves it.
+  const withView = broken.replace('            // "ring": ActivityKitCustomView', '            "dot": ActivityKitCustomView { _ in Circle() },\n            // "ring": ActivityKitCustomView');
+  writeFileSync(file, withView);
+  assert.equal(statuses(run(context))['src-tauri/gen/apple/LiveActivityWidget/LiveActivityCustomViews.swift'], 'unchanged');
+  assert.equal(readFileSync(file, 'utf8'), withView);
+});
+
 // TP-SETUP-3, TP-SETUP-4, TP-SETUP-5, TP-SETUP-6
 test('migrates an app that 0.3 set up to activitykit, and a second run changes nothing', t => {
   const context = makeApp(t, { fixture: 'app-0.3' });
@@ -1238,4 +1258,30 @@ test('fontNames reads the family and PostScript names, Windows names first, and 
   const noName = font([[3, 1, 'a']]);
   noName.write('cmap', 12, 'latin1');
   assert.equal(fontNames(noName), undefined);
+});
+
+// TP-SETUP-11
+test("the LiveActivityCustomViews.swift that setup creates compiles against activitykit's views, empty and with its example", t => {
+  // activitykit's own ActivityKitViews, from the locked crate, as a module; the file as setup writes it, and with the
+  // example's lines taken out of their comments, each type-checked against it. Swift refuses an empty `[ ]` where a
+  // dictionary is wanted, which a test that only read the file did not see.
+  const dir = mkdtempSync(join(tmpdir(), 'custom-views-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const swiftc = (args: string[]): void => {
+    const result = spawnSync('xcrun', ['--sdk', 'macosx', 'swiftc', ...args], { cwd: dir, encoding: 'utf8' });
+    assert.equal(result.status, 0, `swiftc ${args.join(' ')}\n${result.stderr}`);
+  };
+  swiftc(['-emit-module', '-module-name', 'ActivityKitViews', '-o', join(dir, 'ActivityKitViews.swiftmodule'),
+    join(activitykitDir(), 'swift/Sources/ActivityKitViews/CustomViews.swift')]);
+  const typecheck = (name: string, source: string): void => {
+    const file = join(dir, `${name}.swift`);
+    writeFileSync(file, source);
+    swiftc(['-typecheck', '-I', dir, file]);
+  };
+  typecheck('as-written', customViewsStub);
+  const example = customViewsStub
+    .replace(/^ *\[:\]\n/m, '')
+    .replace(/^( *)\/\/ (\[|\]|    "ring"|        Circle|    \},)/gm, '$1$2');
+  assert.notEqual(example, customViewsStub);
+  typecheck('with-the-example', example);
 });
