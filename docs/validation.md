@@ -10,7 +10,13 @@ file of its own with views, which is why no check here had compiled the template
 - A test runs setup on the earlier file: it is replaced; with a view of the app's in it, it is kept.
 - `npm test`, `npm run typecheck`, spec coverage; PR checks.
 
-Not proven: an iOS build of a new app with 1.4.2's setup.
+After the release, a new Tauri 2 app (create-tauri-app, vanilla-ts) with rumia 1.4.2, which depends on 1.4.2:
+`tauri ios init --ci`, `npx rumia setup`, then `tauri ios build --debug --target x86_64 --ci` with Xcode 26.3. The
+file that setup wrote returns `[:]`; it compiled in the widget extension and in the app; the build succeeded and the
+app carries `LiveActivityWidget.appex`.
+
+Not proven: that app on a simulator, and a second setup replacing an earlier untouched file in a real app (the test
+runs it on a fixture).
 
 The record of 1.4.1 follows.
 
