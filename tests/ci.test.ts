@@ -555,7 +555,7 @@ test('every start of an example in the UI tests opens it stopped first, and noth
   assert.doesNotMatch(tests, /springboard\.buttons\["All done"\]\.firstMatch\n\s+if /);
   assert.match(method(tests, 'private func endLeftoverButtons()'),
     /^\s+guard Self\.failed else \{ return \}\n\s+launch\(\)\n\s+openStopped\("Buttons"\)\n\s+app\.terminate\(\)$/m);
-  assert.match(method(tests, 'func test7RustStartsALayoutWhoseButtonReachesRust()'),
+  assert.match(method(tests, 'func test7RustStartsALayoutWhoseButtonReachesRust() throws'),
     /\{\n\s+endLeftoverButtons\(\)\n[\s\S]*?app\.launchArguments = \["--start-buttons"\]\n\s+app\.launch\(\)/);
   assert.match(method(tests, 'override func tearDown()'), /run\.totalFailureCount > 0 else \{ return \}\n\s+Self\.failed = true\n/);
   // The simulator test of the cleanup ends the app before it launches it again: the page then lists what runs.

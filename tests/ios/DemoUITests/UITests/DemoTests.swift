@@ -67,11 +67,29 @@ final class DemoTests: XCTestCase {
         app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", prefix)).firstMatch
     }
 
+    /// The summary of a `<details>`: a button to WebKit from iOS 18, an element of no kind to iOS 16's and 17's.
+    private func summary(_ label: String) -> XCUIElement {
+        let kinds = [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.other.rawValue]
+        let match = NSPredicate(format: "elementType IN %@ AND label == %@", kinds, label)
+        return app.webViews.descendants(matching: .any).matching(match).firstMatch
+    }
+
     private func tap(_ label: String) {
-        let button = web(label)
+        tap(web(label), label)
+    }
+
+    private func tap(_ button: XCUIElement, _ label: String) {
         XCTAssertTrue(button.waitForExistence(timeout: page), "no button \(label)")
         for _ in 0..<6 where !button.isHittable { app.swipeUp() }
         button.tap()
+    }
+
+    /// Skips a test of a feature that docs/compatibility.md puts above the simulator's iOS, where the card shows the
+    /// label alone or the plugin answers `UNSUPPORTED_FEATURE`.
+    private func requireIOS(_ major: Int, _ minor: Int, for feature: String) throws {
+        let version = OperatingSystemVersion(majorVersion: major, minorVersion: minor, patchVersion: 0)
+        let running = ProcessInfo.processInfo.isOperatingSystemAtLeast(version)
+        try XCTSkipUnless(running, "\(feature) needs iOS \(major).\(minor)")
     }
 
     /// The system asks under an app's first card whether it may show Live Activities, and under its second whether
@@ -251,7 +269,8 @@ final class DemoTests: XCTestCase {
     }
 
     // TP-E2E-2, TP-E2E-6, TP-ACTION-1
-    func test2LockScreenButtonReachesRustAndJavaScript() {
+    func test2LockScreenButtonReachesRustAndJavaScript() throws {
+        try requireIOS(17, 2, for: "A layout button")
         launch()
         openStopped("Buttons")
         tap("Start this example")
@@ -271,7 +290,7 @@ final class DemoTests: XCTestCase {
         // which tap it is (activitykit 0.7): its id, its time, and the revision of the content shown, 0 before any
         // update; it was taken at once, so it is not `late`.
         XCTAssertTrue(webText("Mochi felt “pet” from the Buttons example.").waitForExistence(timeout: page))
-        tap("Developer tools")
+        tap(summary("Developer tools"), "Developer tools")
         let heard = webText("Last tap: {\"actionId\":\"pet\"")
         XCTAssertTrue(heard.waitForExistence(timeout: page))
         let record = #"^Last tap: \{"actionId":"pet","activityId":"[^"]+","activityKey":"mochi:buttons","tap":\{"id":"[0-9A-F-]{36}","at":\d{13},"revision":0\}\}$"#
@@ -282,7 +301,8 @@ final class DemoTests: XCTestCase {
     }
 
     // TP-E2E-3, TP-E2E-6, TP-IOS-6
-    func test3ListAfterARelaunchFindsTheActivity() {
+    func test3ListAfterARelaunchFindsTheActivity() throws {
+        try requireIOS(17, 2, for: "A layout button")
         launch()
         openStopped("Buttons")
         tap("Start this example")
@@ -299,7 +319,7 @@ final class DemoTests: XCTestCase {
         // listLayout at launch found the running activity: the page offers to end it, at the revision Rust sent.
         XCTAssertTrue(web("End this example").waitForExistence(timeout: page))
         XCTAssertTrue(webText("ON YOUR PHONE NOW").waitForExistence(timeout: page))
-        tap("Developer tools")
+        tap(summary("Developer tools"), "Developer tools")
         XCTAssertTrue(webText("Purring. 1 pet so far").waitForExistence(timeout: page))
         capture("e2e-3-listed-after-relaunch")
         tap("End this example")
@@ -309,7 +329,7 @@ final class DemoTests: XCTestCase {
     // TP-E2E-4, TP-IOS-2, TP-IOS-3, TP-IOS-5, TP-V1-2, TP-PUSH-1, TP-PUSH-2, TP-PUSH-8
     func test4LifecycleChecksPassThroughTauri() {
         launch()
-        tap("Developer tools")
+        tap(summary("Developer tools"), "Developer tools")
         tap("Run lifecycle test")
         XCTAssertTrue(webText("Integration test: passed.").waitForExistence(timeout: selfTest), app.debugDescription)
         capture("e2e-4-lifecycle-passed")
@@ -336,7 +356,8 @@ final class DemoTests: XCTestCase {
     }
 
     // TP-E2E-5, TP-ACTION-3
-    func test6TapLaunchesTheAppForASlowRustHandler() {
+    func test6TapLaunchesTheAppForASlowRustHandler() throws {
+        try requireIOS(17, 2, for: "A layout button")
         launch()
         openStopped("Buttons")
         tap("Start this example")
@@ -363,8 +384,9 @@ final class DemoTests: XCTestCase {
     // TP-E2E-6
     /// Rust starts the Buttons example (`--start-buttons`), so the test needs no page: in the build of `tauri ios dev`
     /// the page comes from Tauri's server. The widget draws the layout and a tap reaches the Rust handler.
-    func test7RustStartsALayoutWhoseButtonReachesRust() {
+    func test7RustStartsALayoutWhoseButtonReachesRust() throws {
         endLeftoverButtons()
+        try requireIOS(17, 2, for: "A layout button")
         let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.01))
         let pull = { top.press(forDuration: 0.1, thenDragTo: self.springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.8))) }
         app.launchArguments = ["--start-buttons"]
@@ -386,7 +408,8 @@ final class DemoTests: XCTestCase {
     // TP-E2E-7, TP-ACTION-1
     /// A switch on the Lock Screen shows its flag. A tap reaches Rust with the state the person asked for, Rust's
     /// update moves the switch, and the page hears the tap with that state.
-    func test8ASwitchReportsTheStateThePersonAskedFor() {
+    func test8ASwitchReportsTheStateThePersonAskedFor() throws {
+        try requireIOS(17, 2, for: "A layout toggle")
         launch()
         openStopped("Switch")
         tap("Start this example")
@@ -404,7 +427,7 @@ final class DemoTests: XCTestCase {
         XCTAssertTrue(holds(within: redraw) { purr.value as? String == "1" }, "the update moves the switch")
         capture("e2e-8-switch-on")
         leaveLockScreen()
-        tap("Developer tools")
+        tap(summary("Developer tools"), "Developer tools")
         XCTAssertTrue(webText("\"actionId\":\"purr\"").waitForExistence(timeout: page))
         XCTAssertTrue(webText("\"on\":true").waitForExistence(timeout: page))
         // The switch that is on asks for off.
@@ -490,7 +513,8 @@ final class DemoTests: XCTestCase {
     // TP-E2E-10
     /// A scheduled start is pending until its time. The system begins it then, with the app ended, and the app that
     /// is launched afterwards lists it as running.
-    func test11AScheduledStartBeginsAtItsTimeWithTheAppEnded() {
+    func test11AScheduledStartBeginsAtItsTimeWithTheAppEnded() throws {
+        try requireIOS(26, 0, for: "A scheduled start")
         launch()
         openStopped("Scheduled start")
         let asked = Date()

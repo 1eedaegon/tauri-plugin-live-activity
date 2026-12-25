@@ -1,3 +1,22 @@
+# UI tests on iOS 16.2 and 17.2 (after 1.4.2)
+
+The UI tests run on iOS 16 and 17 simulators now; before, their project asked for iOS 17.0, and on iOS 17 test2 did
+not find Developer tools. No release: only the tests changed.
+
+- The tests' project is built for iOS 16.1, as the demo is.
+- iOS 16's and 17's WebView show the `<summary>` of Developer tools as an element of no kind with its label, and later
+  ones as a button: the tests find it as either, by its whole label.
+- A test of a layout button or toggle is skipped below iOS 17.2, and the test of a scheduled start below iOS 26, with
+  the floor as the reason, as [the compatibility table](compatibility.md) gives them. On iOS 16.2 the card drew "Pet
+  Mochi" as a label, and the first run, without the skips, left such cards on the Lock Screen over the later tests.
+
+Run with Xcode 26.3 through `tests/ios/run.sh` (all of `DemoTests`), on 2026-12-26:
+
+- **iOS 17.2 simulator** (iPhone 15 Pro): 11 passed, test11 (scheduled start) skipped.
+- **iOS 16.2 simulator** (iPhone 14 Pro): 6 passed (test1, 4, 5, 9, 10, 12), test2, 3, 6, 7, 8 and 11 skipped.
+
+Both needed this Mac's `DEVICE_TYPE` and `xcodebuild` in front of Xcode's, as in the 1.2.1 record below.
+
 # 1.4.2 validation
 
 1.4.2 fixes the `LiveActivityCustomViews.swift` that setup creates. It came up on a new Tauri 2 app (create-tauri-app,
